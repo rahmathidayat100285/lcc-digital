@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>LCC DIGITAL – SMART QUIZ BATTLE v1.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy-950: #050d1c;
+      --navy-900: #0a1628;
+      --navy-800: #112240;
+      --navy-700: #1b345c;
+      --blue-electric: #0066ff;
+      --blue-cyan: #00d4ff;
+      --gold: #f5b700;
+      --gold-light: #ffe066;
+      --white: #f8fafc;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #102a54 0%, var(--navy-900) 45%, var(--navy-950) 100%);
+      color: var(--white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-display { font-family: 'Orbitron', 'Plus Jakarta Sans', sans-serif; letter-spacing: 0.03em; }
+    .hidden { display: none !important; }
+
+    .bg-grid {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: linear-gradient(rgba(0, 212, 255, 0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 212, 255, 0.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+    }
+
+    .app-shell { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(10, 22, 40, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(0, 212, 255, 0.18);
+      padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      position: sticky; top: 0; z-index: 40; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue-electric), var(--blue-cyan));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 20px rgba(0, 102, 255, 0.5);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .brand-sub { font-size: 11px; color: var(--gold); font-weight: 700; letter-spacing: 0.08em; }
+
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .conn-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7;
+    }
+    .conn-pill.offline {
+      background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5;
+      animation: pulseOpacity 1s infinite;
+    }
+    .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+    .container { max-width: 1320px; width: 100%; margin: 0 auto; padding: 20px; flex: 1; }
+    .card {
+      background: rgba(17, 34, 64, 0.84);
+      border: 1px solid rgba(0, 212, 255, 0.18);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+    }
+    .card-title {
+      font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 14px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.2s ease;
+      color: #fff; font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+    .btn:not(:disabled):hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn:not(:disabled):active { transform: translateY(0); }
+
+    .btn-primary { background: linear-gradient(135deg, var(--blue-electric), #0099ff); box-shadow: 0 6px 18px rgba(0, 102, 255, 0.35); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, var(--gold)); color: #0a1628; box-shadow: 0 6px 18px rgba(245, 183, 0, 0.35); }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35); }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35); }
+    .btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); color: #0a1628; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); color: var(--slate-300); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+    .btn-lg { padding: 14px 20px; font-size: 15px; border-radius: 12px; }
+
+    /* Inputs */
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--slate-300); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .form-control {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      background: rgba(5, 13, 28, 0.85); border: 1px solid rgba(0, 212, 255, 0.25);
+      color: #fff; font-size: 14px; font-family: inherit; transition: border-color 0.2s;
+    }
+    .form-control:focus { outline: none; border-color: var(--blue-cyan); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.18); }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: var(--slate-400); cursor: pointer; padding: 4px;
+    }
+
+    /* Login */
+    .login-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card {
+      max-width: 440px; width: 100%;
+      background: linear-gradient(160deg, rgba(17, 34, 64, 0.95), rgba(10, 22, 40, 0.96));
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      border-radius: 22px; padding: 34px 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(0, 102, 255, 0.15);
+    }
+    .login-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245, 183, 0, 0.14); border: 1px solid rgba(245, 183, 0, 0.4);
+      color: var(--gold-light); font-size: 11px; font-weight: 800; padding: 5px 12px;
+      border-radius: 999px; margin-bottom: 14px; letter-spacing: 0.08em;
+    }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 4px; }
+    .tab-btn {
+      padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 13px;
+      background: rgba(17, 34, 64, 0.7); border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--slate-300); cursor: pointer; white-space: nowrap; transition: all 0.2s;
+      display: inline-flex; align-items: center; gap: 7px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--blue-electric), #0099ff);
+      border-color: var(--blue-cyan); color: #fff;
+      box-shadow: 0 6px 18px rgba(0, 102, 255, 0.35);
+    }
+
+    .mini-tabs { display: inline-flex; background: rgba(5, 13, 28, 0.8); padding: 4px; border-radius: 10px; gap: 4px; border: 1px solid rgba(255,255,255,0.08); }
+    .mini-tab { padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 700; border: none; background: transparent; color: var(--slate-400); cursor: pointer; }
+    .mini-tab.active { background: var(--blue-electric); color: #fff; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; text-transform: uppercase;
+    }
+    .badge-not_started { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
+    .badge-running { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .badge-paused { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .badge-finished { background: rgba(0, 102, 255, 0.22); color: #7dd3fc; border: 1px solid rgba(0, 212, 255, 0.45); }
+    .badge-gold { background: rgba(245, 183, 0, 0.2); color: var(--gold-light); border: 1px solid rgba(245, 183, 0, 0.5); }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .admin-main-grid { display: grid; grid-template-columns: 1.08fr 1.12fr; gap: 20px; align-items: start; }
+
+    /* Active Buzzer Box */
+    .active-player-box {
+      border-radius: 18px; padding: 24px 18px; text-align: center;
+      background: linear-gradient(145deg, rgba(10, 22, 40, 0.9), rgba(17, 34, 64, 0.95));
+      border: 2px dashed rgba(0, 212, 255, 0.28);
+      transition: all 0.3s ease; margin-bottom: 16px;
+    }
+    .active-player-box.has-winner {
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle at center, rgba(245, 183, 0, 0.22), rgba(10, 22, 40, 0.96));
+      box-shadow: 0 0 35px rgba(245, 183, 0, 0.28);
+      animation: popIn 0.3s ease;
+    }
+    .active-player-label { font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: var(--blue-cyan); text-transform: uppercase; }
+    .active-player-name { font-size: clamp(24px, 3.8vw, 40px); font-weight: 900; color: var(--gold-light); margin: 8px 0; text-shadow: 0 0 22px rgba(245, 183, 0, 0.5); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.08); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th {
+      background: rgba(5, 13, 28, 0.88); color: var(--blue-cyan); font-weight: 800;
+      text-align: left; padding: 11px 12px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    td { padding: 11px 12px; border-top: 1px solid rgba(255, 255, 255, 0.06); vertical-align: middle; }
+    tr.row-active { background: rgba(245, 183, 0, 0.14) !important; }
+    tr.row-me { background: rgba(0, 102, 255, 0.16); }
+    tr:hover td { background: rgba(255, 255, 255, 0.03); }
+
+    .rank-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 50%; font-weight: 900; font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.08); color: #fff;
+    }
+    .rank-1 { background: linear-gradient(135deg, #f59e0b, #fde047); color: #0a1628; box-shadow: 0 0 14px rgba(245, 183, 0, 0.5); }
+    .rank-2 { background: linear-gradient(135deg, #94a3b8, #e2e8f0); color: #0a1628; }
+    .rank-3 { background: linear-gradient(135deg, #b45309, #f59e0b); color: #fff; }
+
+    .delta-pos { color: #34d399; font-size: 11px; font-weight: 800; margin-left: 5px; }
+    .delta-neg { color: #f87171; font-size: 11px; font-weight: 800; margin-left: 5px; }
+
+    /* Player Dashboard */
+    .player-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat-box {
+      background: rgba(17, 34, 64, 0.84); border: 1px solid rgba(0, 212, 255, 0.18);
+      border-radius: 14px; padding: 14px; text-align: center;
+    }
+    .stat-label { font-size: 11px; color: var(--slate-400); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-value { font-size: 24px; font-weight: 900; margin-top: 4px; }
+
+    .buzzer-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 26px 16px 32px; text-align: center;
+    }
+    .buzzer-btn {
+      width: min(290px, 72vw); height: min(290px, 72vw);
+      border-radius: 50%; border: 8px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; color: #fff; font-weight: 900;
+      transition: transform 0.12s ease, box-shadow 0.25s ease, background 0.25s ease;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .buzzer-btn.standby {
+      background: radial-gradient(circle at 35% 30%, #ff6b35 0%, #ef4444 55%, #991b1b 100%);
+      border-color: rgba(255, 200, 150, 0.55);
+      box-shadow: 0 0 45px rgba(239, 68, 68, 0.65), inset 0 10px 25px rgba(255, 255, 255, 0.35);
+      animation: buzzerPulse 1.6s infinite;
+    }
+    .buzzer-btn.standby:active { transform: scale(0.93); }
+    .buzzer-btn.winner {
+      background: radial-gradient(circle at 35% 30%, #00d4ff 0%, #0066ff 60%, #003399 100%);
+      border-color: var(--gold-light);
+      box-shadow: 0 0 60px rgba(0, 212, 255, 0.8), 0 0 30px rgba(245, 183, 0, 0.6);
+      cursor: default;
+    }
+    .buzzer-btn.locked {
+      background: radial-gradient(circle at 35% 30%, #334155 0%, #1e293b 70%, #0f172a 100%);
+      border-color: rgba(148, 163, 184, 0.3); color: #94a3b8; cursor: not-allowed;
+      box-shadow: inset 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .buzzer-btn.waiting, .buzzer-btn.paused, .buzzer-btn.finished, .buzzer-btn.offline {
+      background: radial-gradient(circle at 35% 30%, #1e3a5f 0%, #0f213d 75%, #071224 100%);
+      border-color: rgba(0, 212, 255, 0.25); color: #cbd5e1; cursor: not-allowed;
+    }
+    .buzzer-main-text { font-size: clamp(19px, 4.2vw, 27px); line-height: 1.2; text-transform: uppercase; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); }
+    .buzzer-sub-text { font-size: 12px; font-weight: 700; margin-top: 10px; opacity: 0.9; letter-spacing: 0.05em; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 70;
+      background: rgba(3, 8, 18, 0.8); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-card {
+      background: #112240; border: 1px solid rgba(0, 212, 255, 0.32);
+      border-radius: 18px; max-width: 560px; width: 100%; max-height: 88vh;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6); animation: popIn 0.2s ease;
+    }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+    .modal-footer { padding: 14px 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: flex-end; gap: 10px; }
+
+    .check-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; background: rgba(5, 13, 28, 0.65);
+      border: 1px solid rgba(255,255,255,0.07); margin-bottom: 8px; cursor: pointer;
+    }
+    .check-item:hover { border-color: rgba(0, 212, 255, 0.35); }
+
+    /* Result Overlay */
+    .result-overlay {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+      backdrop-filter: blur(8px); animation: fadeIn 0.2s ease;
+    }
+    .result-overlay.correct { background: rgba(5, 150, 105, 0.92); }
+    .result-overlay.wrong { background: rgba(220, 38, 38, 0.92); }
+    .result-overlay.imperfect { background: rgba(217, 119, 6, 0.94); }
+    .result-card { text-align: center; max-width: 560px; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .result-icon { width: 110px; height: 110px; margin: 0 auto 16px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); display: flex; align-items: center; justify-content: center; }
+    .result-title { font-size: clamp(28px, 6vw, 48px); font-weight: 900; color: #fff; text-shadow: 0 4px 18px rgba(0, 0, 0, 0.3); }
+    .result-team { font-size: 22px; font-weight: 800; color: rgba(255, 255, 255, 0.95); margin-top: 8px; }
+    .result-score { display: inline-block; margin-top: 14px; padding: 8px 24px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); font-size: 28px; font-weight: 900; color: #fff; }
+
+    /* Winner Announcement Overlay */
+    .winner-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: radial-gradient(circle at top, #132c59 0%, #071329 60%, #030812 100%);
+      overflow-y: auto; padding: 28px 18px 60px;
+    }
+    #confettiCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 81; }
+    .winner-content { position: relative; z-index: 82; max-width: 1000px; margin: 0 auto; text-align: center; }
+    .podium-grid {
+      display: flex; align-items: flex-end; justify-content: center; gap: 16px;
+      margin: 28px auto 26px; max-width: 800px; flex-wrap: wrap;
+    }
+    .podium-slot {
+      flex: 1; min-width: 190px; border-radius: 18px 18px 10px 10px; padding: 22px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      animation: slideUp 0.6s ease both;
+    }
+    .podium-1 {
+      order: 2; min-height: 245px;
+      background: linear-gradient(180deg, rgba(245, 183, 0, 0.34), rgba(180, 120, 0, 0.14));
+      border-color: var(--gold); box-shadow: 0 0 40px rgba(245, 183, 0, 0.35);
+    }
+    .podium-2 {
+      order: 1; min-height: 200px;
+      background: linear-gradient(180deg, rgba(203, 213, 225, 0.25), rgba(100, 116, 139, 0.12));
+      border-color: #cbd5e1;
+    }
+    .podium-3 {
+      order: 3; min-height: 175px;
+      background: linear-gradient(180deg, rgba(217, 119, 6, 0.25), rgba(120, 53, 15, 0.12));
+      border-color: #d97706;
+    }
+
+    .warn-banner {
+      background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px;
+      font-size: 13.5px; line-height: 1.5;
+    }
+
+    .toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 350px; }
+    .toast {
+      padding: 12px 16px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      background: #112240; border-left: 4px solid var(--blue-cyan); color: #fff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); animation: slideUp 0.25s ease;
+    }
+    .toast.error { border-left-color: var(--red); }
+    .toast.success { border-left-color: var(--green); }
+
+    @keyframes buzzerPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7), 0 0 40px rgba(239, 68, 68, 0.6); }
+      70% { box-shadow: 0 0 0 28px rgba(239, 68, 68, 0), 0 0 55px rgba(239, 68, 68, 0.8); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 0 40px rgba(239, 68, 68, 0.6); }
+    }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: scale(1); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseOpacity { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    @media (max-width: 960px) { .admin-main-grid, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .player-stats-grid, .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .container { padding: 12px; }
+      .podium-1 { order: 1; } .podium-2 { order: 2; } .podium-3 { order: 3; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .bg-grid, .topbar, .tabs, .no-print, .winner-overlay, .result-overlay, .toast-box, .modal-backdrop { display: none !important; }
+      .print-only { display: block !important; color: #000 !important; }
+      table { width: 100%; border-collapse: collapse; }
+      th { background: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; padding: 8px; }
+      td { color: #0f172a !important; border: 1px solid #cbd5e1 !important; padding: 8px; }
+    }
+    .print-only { display: none; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="app-shell">
+    <!-- TOPBAR -->
+    <header id="topbar" class="topbar hidden">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <div>
+          <div class="brand-title font-display">LCC DIGITAL <span style="font-size:11px;color:var(--blue-cyan);">v1.0</span></div>
+          <div class="brand-sub">SMART QUIZ BATTLE</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Terhubung</span></span>
+        <button id="btnTestBell" class="btn btn-gold btn-sm hidden" onclick="testAdminBell()" title="Tes suara bel & aktifkan audio browser">🔔 Tes Bel</button>
+        <button id="btnSoundToggle" class="btn btn-ghost btn-sm" onclick="toggleSound()">🔊 Suara: ON</button>
+        <span id="userPill" class="badge badge-finished"></span>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">Keluar</button>
+      </div>
+    </header>
+
+    <!-- LOGIN VIEW -->
+    <main id="viewLogin" class="login-wrapper">
+      <div class="login-card">
+        <div style="text-align:center; margin-bottom:24px;">
+          <div class="login-badge">⚡ SUPABASE REALTIME • VERSI 1.0</div>
+          <h1 class="font-display" style="font-size:24px; color:#fff; margin-bottom:6px;">LCC DIGITAL</h1>
+          <div style="font-size:13px; font-weight:800; color:var(--blue-cyan); letter-spacing:0.12em;">SMART QUIZ BATTLE</div>
+          <p style="font-size:13px; color:var(--slate-400); margin-top:10px;">Portal tunggal Admin &amp; Regu Peserta. Masuk menggunakan akun Anda.</p>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input id="loginUsername" type="text" class="form-control" placeholder="Masukkan username (admin / regu)" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pw-wrap">
+              <input id="loginPassword" type="password" class="form-control" placeholder="Masukkan password" required autocomplete="current-password" style="padding-right:42px;">
+              <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('loginPassword', this)">👁</button>
+            </div>
+          </div>
+          <div id="loginError" style="color:#fca5a5; font-size:13px; margin-bottom:12px; font-weight:600;" class="hidden"></div>
+          <button id="btnLoginSubmit" type="submit" class="btn btn-primary btn-lg" style="width:100%;">Masuk ke Arena Kuis →</button>
+        </form>
+        <div style="margin-top:18px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08); text-align:center; font-size:12px; color:var(--slate-400);">
+          Akun peserta dibuat oleh Admin dan hanya dapat mengikuti sesi yang telah ditetapkan.
+        </div>
+      </div>
+    </main>
+
+    <!-- ADMIN DASHBOARD -->
+    <main id="viewAdmin" class="container hidden">
+      <div class="tabs no-print">
+        <button class="tab-btn active" data-tab="control" onclick="switchAdminTab('control')">⚡ Panel Kuis &amp; Buzzer</button>
+        <button class="tab-btn" data-tab="competitions" onclick="switchAdminTab('competitions')">🏅 Lomba &amp; Sesi</button>
+        <button class="tab-btn" data-tab="players" onclick="switchAdminTab('players')">👥 Manajemen Pemain</button>
+        <button class="tab-btn" data-tab="accumulation" onclick="switchAdminTab('accumulation')">🏆 Pemenang Akumulasi Lomba</button>
+        <button class="tab-btn" data-tab="history" onclick="switchAdminTab('history')">📜 Riwayat Per Sesi</button>
+      </div>
+
+      <!-- TAB 1: PANEL KUIS & BUZZER -->
+      <section id="adminTab-control" class="admin-tab">
+        <div id="adminNoSessionBanner" class="card hidden" style="text-align:center; padding:36px;">
+          <h2 class="font-display" style="color:var(--gold); margin-bottom:10px;">Belum Ada Lomba / Sesi Aktif</h2>
+          <p style="color:var(--slate-300); margin-bottom:18px;">Buat Lomba dan Sesi terlebih dahulu, lalu tambahkan regu peserta ke dalam sesi.</p>
+          <button class="btn btn-gold" onclick="switchAdminTab('competitions')">+ Kelola Lomba &amp; Sesi</button>
+        </div>
+
+        <div id="adminControlContent">
+          <div class="card" style="margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="badge badge-gold" id="admCompBadge">LOMBA</span>
+                  <span style="font-size:11px; color:var(--blue-cyan); font-weight:800; letter-spacing:0.1em;">SESI AKTIF</span>
+                </div>
+                <h2 id="admSessionTitle" class="font-display" style="font-size:20px; margin-top:4px;">-</h2>
+                <div id="admSessionRules" style="font-size:12px; color:var(--slate-300); margin-top:4px;"></div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span id="admRoundBadge" class="badge badge-finished">RONDE #1</span>
+                <span id="admStatusBadge" class="badge badge-not_started">BELUM DIMULAI</span>
+              </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:9px;">
+              <button id="btnCmdStart" class="btn btn-success" onclick="sendGameControl('start')">▶ MULAI PERMAINAN</button>
+              <button id="btnCmdPause" class="btn btn-amber" onclick="sendGameControl('pause')">⏸ JEDA</button>
+              <button id="btnCmdResume" class="btn btn-primary" onclick="sendGameControl('resume')">⏯ LANJUTKAN</button>
+              <button id="btnCmdResetAll" class="btn btn-ghost" onclick="sendGameControl('reset_all')">🔄 RESET SEMUA BUZZER</button>
+              <button id="btnCmdFinish" class="btn btn-danger" onclick="confirmFinishQuiz()">🏁 SELESAI SESI</button>
+              <button id="btnShowSessionWinner" class="btn btn-gold hidden" onclick="openSessionWinnerOverlay()">🥇 Podium Sesi</button>
+              <button id="btnBroadcastCompWinner" class="btn btn-gold" onclick="toggleActiveCompWinnerBroadcast()">🏆 Umumkan Pemenang Akumulasi Lomba</button>
+            </div>
+          </div>
+
+          <div class="admin-main-grid">
+            <!-- Buzzer & Penilaian -->
+            <div class="card">
+              <div class="card-title">🚨 Panel Tombol Cepat (BUZZER) &amp; Penilaian</div>
+              <div id="activePlayerBox" class="active-player-box">
+                <div class="active-player-label" id="activePlayerLabel">STATUS BUZZER</div>
+                <div class="active-player-name font-display" id="activePlayerName">MENUNGGU PENEKAN...</div>
+                <div id="activePlayerMeta" style="font-size:13px; color:var(--slate-300);"></div>
+              </div>
+
+              <div class="grid-2" style="gap:10px; margin-bottom:14px;">
+                <button id="btnJudgeCorrect" class="btn btn-success btn-lg" disabled onclick="submitJudge('correct')">✅ BENAR <span id="lblPtsCorrect"></span></button>
+                <button id="btnJudgeWrong" class="btn btn-danger btn-lg" disabled onclick="submitJudge('wrong')">❌ SALAH <span id="lblPtsWrong"></span></button>
+                <button id="btnJudgeImperfect" class="btn btn-amber btn-lg" disabled onclick="submitJudge('imperfect')">⭐ KURANG SEMPURNA <span id="lblPtsImperfect"></span></button>
+                <button id="btnJudgeReset" class="btn btn-ghost btn-lg" disabled onclick="submitJudge('reset_player')">↺ RESET PEMAIN</button>
+              </div>
+
+              <div style="background:rgba(5,13,28,0.65); border-radius:12px; padding:12px; border:1px solid rgba(255,255,255,0.07);">
+                <div style="font-size:11px; font-weight:800; color:var(--slate-400); text-transform:uppercase; margin-bottom:8px;">Urutan Penekanan Buzzer (Ronde Ini)</div>
+                <div id="roundPressesList" style="font-size:13px; color:var(--slate-300);">Belum ada regu yang menekan pada ronde ini.</div>
+              </div>
+            </div>
+
+            <!-- Tabel Nilai Real-Time (Per Sesi + Akumulasi) -->
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div class="card-title" style="margin:0;">📊 Tabel Nilai Real-Time</div>
+                <div class="mini-tabs">
+                  <button id="admLbTabSession" class="mini-tab active" onclick="setAdminLbMode('session')">Per Sesi</button>
+                  <button id="admLbTabAcc" class="mini-tab" onclick="setAdminLbMode('accumulation')">Akumulasi Lomba</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead id="admLeaderboardHead"></thead>
+                  <tbody id="admLeaderboardBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MANAJEMEN LOMBA & SESI -->
+      <section id="adminTab-competitions" class="admin-tab hidden">
+        <div class="grid-2" style="margin-bottom:20px;">
+          <!-- Form Lomba -->
+          <div class="card">
+            <div class="card-title" id="compFormTitle">➕ Buat Lomba Baru</div>
+            <form id="compForm" onsubmit="saveCompetition(event)">
+              <input type="hidden" id="compId" value="0">
+              <div class="form-group">
+                <label class="form-label">Nama Lomba</label>
+                <input id="compName" type="text" class="form-control" placeholder="Contoh: LCC IPA Tingkat SMP 2026" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Deskripsi / Keterangan (Opsional)</label>
+                <input id="compDesc" type="text" class="form-control" placeholder="Contoh: Babak Penyisihan, Semifinal, dan Final">
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn btn-gold" style="flex:1;">Simpan Lomba</button>
+                <button type="button" class="btn btn-ghost" onclick="resetCompForm()">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Daftar Lomba -->
+          <div class="card">
+            <div class="card-title">🏅 Daftar Lomba</div>
+            <div id="competitionsListWrap" style="display:flex; flex-direction:column; gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Form Sesi di Dalam Lomba -->
+          <div class="card">
+            <div class="card-title" id="sessionFormTitle">➕ Buat Sesi di Dalam Lomba</div>
+            <form id="sessionForm" onsubmit="saveSession(event)">
+              <input type="hidden" id="sessId" value="0">
+              <div class="form-group">
+                <label class="form-label">Pilih Lomba</label>
+                <select id="sessCompId" class="form-control" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nama Sesi</label>
+                <input id="sessName" type="text" class="form-control" placeholder="Contoh: Sesi 1 – Babak Wajib" required>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Maksimal Regu</label>
+                  <input id="sessMaxTeams" type="number" class="form-control" value="6" min="2" max="50" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nilai Jawaban Benar</label>
+                  <input id="sessCorrect" type="number" class="form-control" value="100" required>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label">Nilai Jawaban Salah</label>
+                  <input id="sessWrong" type="number" class="form-control" value="-50" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Nilai Kurang Sempurna</label>
+                  <input id="sessImperfect" type="number" class="form-control" value="50" required>
+                </div>
+              </div>
+              <div class="form-group" style="display:flex; align-items:center; gap:10px; background:rgba(5,13,28,0.6); padding:10px 12px; border-radius:10px;">
+                <input id="sessDeductWrong" type="checkbox" checked style="width:18px; height:18px; accent-color:var(--blue-cyan);">
+                <label for="sessDeductWrong" style="font-size:13px; color:#fff; cursor:pointer;">Aktifkan pengurangan nilai jika jawaban SALAH</label>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">Simpan Sesi</button>
+                <button type="button" class="btn btn-ghost" onclick="resetSessionForm()">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Daftar Sesi -->
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <div class="card-title" style="margin:0;">📋 Daftar Sesi Perlombaan</div>
+              <select id="filterSessComp" class="form-control" style="width:auto; padding:6px 10px; font-size:12px;" onchange="loadSessions()">
+                <option value="0">Semua Lomba</option>
+              </select>
+            </div>
+            <div id="sessionsListWrap" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MANAJEMEN PEMAIN MASTER -->
+      <section id="adminTab-players" class="admin-tab hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" id="playerFormTitle">➕ Tambah Akun Pemain / Regu (Master)</div>
+            <p style="font-size:12.5px; color:var(--slate-400); margin-bottom:14px;">
+              Pemain yang dibuat di sini dapat ditambahkan ke sesi manapun pada lomba manapun melalui tombol <b>Kelola Peserta</b> di tab <b>Lomba &amp; Sesi</b>.
+            </p>
+            <form id="playerForm" onsubmit="savePlayer(event)">
+              <input type="hidden" id="plId" value="0">
+              <div class="form-group">
+                <label class="form-label">Nama Regu / Pemain</label>
+                <input id="plTeamName" type="text" class="form-control" placeholder="Contoh: Regu A – SMPN 15" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Username Login</label>
+                <input id="plUsername" type="text" class="form-control" placeholder="Contoh: regua" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password <span id="plPwHint" style="color:var(--slate-400); text-transform:none;">(minimal 4 karakter)</span></label>
+                <div class="pw-wrap">
+                  <input id="plPassword" type="password" class="form-control" placeholder="Masukkan password regu" style="padding-right:42px;">
+                  <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('plPassword', this)">👁</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn btn-primary" style="flex:1;">Simpan Akun Regu</button>
+                <button type="button" class="btn btn-ghost" onclick="resetPlayerForm()">Batal</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-title">📋 Daftar Master Pemain / Regu</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Regu</th>
+                    <th>Username</th>
+                    <th>Terdaftar di Sesi</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="playersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AKUMULASI & PEMENANG LOMBA -->
+      <section id="adminTab-accumulation" class="admin-tab hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+            <div>
+              <div class="card-title" style="margin:0;">🏆 Akumulasi Nilai &amp; Pemenang Semua Sesi dalam Satu Lomba</div>
+              <div style="font-size:12.5px; color:var(--slate-400); margin-top:4px;">Menggabungkan seluruh nilai sesi dalam satu lomba untuk menentukan Juara Umum Lomba.</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <select id="accCompSelect" class="form-control" style="width:auto; min-width:220px;" onchange="loadCompetitionAccumulation()"></select>
+              <button id="btnAccBroadcast" class="btn btn-gold btn-sm" onclick="toggleSelectedCompBroadcast()">📢 Tampilkan ke Semua Perangkat</button>
+              <button class="btn btn-primary btn-sm" onclick="printCompAccumulation()">🖨 Cetak / PDF</button>
+            </div>
+          </div>
+
+          <div id="accPodiumPreview" class="podium-grid" style="margin-top:10px;"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead id="accTableHead"></thead>
+              <tbody id="accTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: RIWAYAT PER SESI -->
+      <section id="adminTab-history" class="admin-tab hidden">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+            <div class="card-title" style="margin:0;">📜 Riwayat &amp; Rekap Nilai Per Sesi</div>
+            <button class="btn btn-gold btn-sm no-print" onclick="loadHistory()">🔄 Muat Ulang</button>
+          </div>
+          <div id="historyListWrap" style="display:flex; flex-direction:column; gap:16px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PLAYER DASHBOARD -->
+    <main id="viewPlayer" class="container hidden">
+      <div id="plNotEnrolledBanner" class="warn-banner hidden"></div>
+
+      <div class="card" style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="font-size:11px; font-weight:800; color:var(--blue-cyan); letter-spacing:0.1em;">DASHBOARD REGU PESERTA</div>
+          <h1 id="plBigTeamName" class="font-display" style="font-size:clamp(22px, 4.5vw, 34px); color:var(--gold-light); margin:2px 0;">-</h1>
+          <div id="plSessionTitle" style="font-size:13px; color:var(--slate-300);">-</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <select id="plSessionSwitcher" class="form-control hidden" style="width:auto; padding:6px 10px; font-size:12px;" onchange="onPlayerSwitchSession()"></select>
+          <span id="plRoundBadge" class="badge badge-finished">RONDE #1</span>
+          <span id="plStatusBadge" class="badge badge-not_started">MENUNGGU</span>
+        </div>
+      </div>
+
+      <div class="player-stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Nilai Sesi Ini</div>
+          <div id="plStatScore" class="stat-value font-display" style="color:var(--gold-light);">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Akumulasi Lomba</div>
+          <div id="plStatAcc" class="stat-value font-display" style="color:#38bdf8;">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Peringkat Sesi</div>
+          <div id="plStatRank" class="stat-value font-display" style="color:var(--blue-cyan);">#-</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Benar / Salah</div>
+          <div id="plStatCW" class="stat-value font-display" style="font-size:22px;"><span style="color:#34d399;">0</span> / <span style="color:#f87171;">0</span></div>
+        </div>
+      </div>
+
+      <!-- GIANT BUZZER -->
+      <div class="card buzzer-stage" style="margin-bottom:18px;">
+        <button id="buzzerButton" class="buzzer-btn waiting" onclick="handlePlayerBuzz()" disabled>
+          <span id="buzzerMainText" class="buzzer-main-text font-display">MENUNGGU</span>
+          <span id="buzzerSubText" class="buzzer-sub-text">MENUNGGU ADMIN MEMULAI PERMAINAN</span>
+        </button>
+        <div style="margin-top:14px; font-size:13px; color:var(--slate-400);">Tips: Anda juga dapat menekan tombol <b>SPASI</b> saat status STANDBY.</div>
+      </div>
+
+      <!-- PLAYER LEADERBOARD -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div class="card-title" style="margin:0;">🏆 Papan Peringkat Real-Time</div>
+          <div class="mini-tabs">
+            <button id="plLbTabSession" class="mini-tab active" onclick="setPlayerLbMode('session')">Peringkat Sesi</button>
+            <button id="plLbTabAcc" class="mini-tab" onclick="setPlayerLbMode('accumulation')">Akumulasi Lomba</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead id="plLeaderboardHead"></thead>
+            <tbody id="plLeaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- PRINT AREA -->
+    <div id="printArea" class="print-only" style="padding:20px;"></div>
+  </div>
+
+  <!-- MODAL KELOLA PESERTA SESI -->
+  <div id="modalParticipants" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:11px; color:var(--blue-cyan); font-weight:800;">PESERTA SESI LOMBA</div>
+          <h3 id="mpTitle" style="font-size:16px; color:#fff; margin-top:2px;">-</h3>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeParticipantsModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px; color:var(--slate-300); margin-bottom:12px;">
+          Centang regu yang boleh mengikuti sesi ini (<span id="mpCountInfo" style="color:var(--gold-light); font-weight:800;">0</span>). Hanya regu yang dicentang yang dapat login masuk &amp; menekan buzzer pada sesi ini.
+        </div>
+        <div id="mpCheckList"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeParticipantsModal()">Batal</button>
+        <button class="btn btn-primary" onclick="saveSessionParticipants()">Simpan Peserta Sesi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="resultOverlay" class="result-overlay hidden">
+    <div class="result-card">
+      <div id="resIcon" class="result-icon"></div>
+      <div id="resTitle" class="result-title font-display">JAWABAN BENAR!</div>
+      <div id="resTeam" class="result-team"></div>
+      <div id="resScore" class="result-score font-display"></div>
+    </div>
+  </div>
+
+  <!-- WINNER ANNOUNCEMENT OVERLAY (PER SESI / AKUMULASI LOMBA) -->
+  <div id="winnerOverlay" class="winner-overlay hidden">
+    <canvas id="confettiCanvas"></canvas>
+    <div class="winner-content">
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+        <button id="btnVictoryMute" class="btn btn-ghost btn-sm" onclick="toggleVictoryMusic()">🎵 Musik: ON</button>
+        <button id="btnStopBroadcast" class="btn btn-danger btn-sm hidden" onclick="stopCompetitionBroadcast()">✕ Tutup Pengumuman di Semua Perangkat</button>
+        <button id="btnCloseWinner" class="btn btn-primary btn-sm hidden" onclick="closeWinnerOverlay()">Tutup &amp; Lihat Dashboard</button>
+      </div>
+      <div id="winnerBadgeText" class="login-badge" style="font-size:13px; padding:6px 16px;">🏆 HASIL AKHIR</div>
+      <h1 class="font-display" style="font-size:clamp(24px, 5vw, 44px); color:var(--gold-light); text-shadow:0 0 30px rgba(245,183,0,0.6); margin:10px 0 6px;">SELAMAT KEPADA PARA PEMENANG!</h1>
+      <div id="winnerSessionTitle" style="font-size:16px; color:var(--blue-cyan); font-weight:700;"></div>
+
+      <div id="podiumGrid" class="podium-grid"></div>
+
+      <div class="card" style="text-align:left; margin-top:20px;">
+        <div id="winnerTableTitle" class="card-title">📋 Klasemen Akhir</div>
+        <div class="table-wrap">
+          <table>
+            <thead id="winnerTableHead"></thead>
+            <tbody id="winnerTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script>
+    const CFG = window.LCC_SUPABASE_CONFIG || {};
+    let sb = null;
+    if (window.supabase && CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && !CFG.SUPABASE_URL.includes('GANTI-PROJECT-ID')) {
+      sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    }
+
+    const STATE = {
+      token: sessionStorage.getItem('lcc_supa_token') || '',
+      user: null,
+      pollMs: 3000,
+      pollTimer: null,
+      rtChannel: null,
+      isOnline: true,
+      soundOn: true,
+      victoryMuted: false,
+      victoryTimer: null,
+      confettiFrame: null,
+      latestState: null,
+      lastEventId: null,
+      lastBuzzerEventId: null,
+      buzzSubmitting: false,
+      judgeSubmitting: false,
+      winnerDismissedKey: null,
+      adminLbMode: 'session',
+      playerLbMode: 'session',
+      playerSelectedSessionId: 0,
+      competitionsCache: [],
+      sessionsCache: [],
+      playersCache: [],
+      historyCache: [],
+      accCache: null,
+      modalSession: null,
+      activeBroadcastCompId: null
+    };
+
+    // =========================================================
+    // AUDIO & CONFETTI
+    // =========================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.18, delay = 0) {
+      if (!STATE.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration + 0.03);
+    }
+
+    // Auto-unlock AudioContext pada interaksi pertama agar suara bel Admin selalu berbunyi
+    ['click', 'touchstart', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, () => { getAudioCtx(); }, { once: false, passive: true });
+    });
+
+    // Suara Bel Lomba Cerdas Cermat (efek lonceng metalik nyaring & jelas untuk Admin)
+    function playAdminBell() {
+      if (!STATE.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const strike = (offset) => {
+        // Harmonik lonceng logam (fundamental + overtones)
+        const freqs = [
+          [1046.5, 0.36, 1.15],
+          [2093.0, 0.22, 0.85],
+          [3135.9, 0.14, 0.55],
+          [4186.0, 0.09, 0.35]
+        ];
+        freqs.forEach(([f, v, dur]) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + offset);
+          gain.gain.setValueAtTime(0.001, now + offset);
+          gain.gain.linearRampToValueAtTime(v, now + offset + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + offset + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.04);
+        });
+      };
+      // Bunyi bel ganda "TING-TING!" khas lomba cerdas cermat
+      strike(0);
+      strike(0.18);
+    }
+
+    function testAdminBell() {
+      getAudioCtx();
+      if (!STATE.soundOn) {
+        STATE.soundOn = true;
+        document.getElementById('btnSoundToggle').textContent = '🔊 Suara: ON';
+      }
+      playAdminBell();
+      showToast('🔔 Suara bel Admin aktif!', 'success');
+    }
+
+    function playSfx(kind) {
+      if (!STATE.soundOn) return;
+      if (kind === 'admin_bell') { playAdminBell(); }
+      else if (kind === 'buzz') { playTone(880, 0.14, 'triangle', 0.25, 0); playTone(1318, 0.25, 'triangle', 0.25, 0.11); }
+      else if (kind === 'correct') { playTone(523.25, 0.14, 'triangle', 0.22, 0); playTone(659.25, 0.14, 'triangle', 0.22, 0.11); playTone(783.99, 0.16, 'triangle', 0.24, 0.22); playTone(1046.5, 0.35, 'triangle', 0.26, 0.34); }
+      else if (kind === 'wrong') { playTone(220, 0.22, 'sawtooth', 0.18, 0); playTone(155, 0.38, 'sawtooth', 0.2, 0.18); }
+      else if (kind === 'imperfect') { playTone(440, 0.16, 'sine', 0.22, 0); playTone(554.37, 0.24, 'sine', 0.22, 0.15); }
+    }
+
+    function startVictoryMusic() {
+      stopVictoryMusic();
+      if (STATE.victoryMuted || !STATE.soundOn) return;
+      const melody = [[523.25,0.18,0],[659.25,0.18,0.2],[783.99,0.18,0.4],[1046.5,0.42,0.6],[783.99,0.18,1.1],[1046.5,0.55,1.35],[880,0.18,2.0],[987.77,0.18,2.2],[1046.5,0.6,2.4]];
+      const loop = () => { if (!STATE.victoryMuted && STATE.soundOn) melody.forEach(([f,d,t]) => playTone(f,d,'triangle',0.14,t)); };
+      loop();
+      STATE.victoryTimer = setInterval(loop, 3600);
+    }
+    function stopVictoryMusic() { if (STATE.victoryTimer) { clearInterval(STATE.victoryTimer); STATE.victoryTimer = null; } }
+    function toggleSound() { STATE.soundOn = !STATE.soundOn; document.getElementById('btnSoundToggle').textContent = STATE.soundOn ? '🔊 Suara: ON' : '🔇 Suara: OFF'; if (!STATE.soundOn) stopVictoryMusic(); }
+    function toggleVictoryMusic() { STATE.victoryMuted = !STATE.victoryMuted; document.getElementById('btnVictoryMute').textContent = STATE.victoryMuted ? '🔇 Musik: OFF' : '🎵 Musik: ON'; if (STATE.victoryMuted) stopVictoryMusic(); else startVictoryMusic(); }
+
+    function startConfetti() {
+      stopConfetti();
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+      resize(); window.addEventListener('resize', resize);
+      const colors = ['#f5b700', '#00d4ff', '#0066ff', '#10b981', '#ef4444', '#ffffff', '#f472b6'];
+      const pieces = Array.from({ length: 130 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height - canvas.height,
+        w: 7 + Math.random() * 7, h: 5 + Math.random() * 5,
+        vy: 2 + Math.random() * 3.5, vx: (Math.random() - 0.5) * 2.2,
+        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.14,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let sparks = [], tick = 0;
+      function spawnFirework() {
+        const cx = canvas.width * (0.2 + Math.random() * 0.6), cy = canvas.height * (0.15 + Math.random() * 0.35);
+        const c = colors[Math.floor(Math.random() * colors.length)];
+        for (let i = 0; i < 28; i++) {
+          const ang = (Math.PI * 2 * i) / 28, spd = 2 + Math.random() * 4;
+          sparks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 55, color: c });
+        }
+      }
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (++tick % 48 === 0) spawnFirework();
+        pieces.forEach(p => {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vrot;
+          if (p.y > canvas.height + 20) { p.y = -15; p.x = Math.random() * canvas.width; }
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h); ctx.restore();
+        });
+        sparks = sparks.filter(s => s.life > 0);
+        sparks.forEach(s => {
+          s.x += s.vx; s.y += s.vy; s.vy += 0.05; s.life--;
+          ctx.globalAlpha = Math.max(0, s.life / 55); ctx.fillStyle = s.color;
+          ctx.beginPath(); ctx.arc(s.x, s.y, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        });
+        STATE.confettiFrame = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function stopConfetti() { if (STATE.confettiFrame) { cancelAnimationFrame(STATE.confettiFrame); STATE.confettiFrame = null; } }
+
+    // =========================================================
+    // HELPERS & API
+    // =========================================================
+    function esc(str) {
+      return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast ' + type; el.textContent = msg; box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+    function togglePasswordVisibility(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+    }
+    function setConnectionStatus(online) {
+      STATE.isOnline = online;
+      const pill = document.getElementById('connPill');
+      document.getElementById('connText').textContent = online ? 'Terhubung' : 'Terputus (Offline)';
+      pill.classList.toggle('offline', !online);
+      if (!online && STATE.user && STATE.user.role === 'player') renderPlayerBuzzerOffline();
+    }
+    function statusLabel(st) {
+      return ({ not_started:'BELUM DIMULAI', running:'SEDANG BERLANGSUNG', paused:'DIJEDA', finished:'SELESAI' })[st] || st;
+    }
+
+    function parseQueryParams(q) {
+      const out = {};
+      if (!q) return out;
+      q.split('&').forEach(pair => {
+        const [k, v] = pair.split('=');
+        if (k) out[decodeURIComponent(k)] = decodeURIComponent(v || '');
+      });
+      return out;
+    }
+
+    async function api(action, method = 'GET', body = null, query = '') {
+      if (!sb) {
+        return { ok: false, error: 'Konfigurasi Supabase belum diisi di file config.js.' };
+      }
+      const b = body || {};
+      const q = parseQueryParams(query);
+      const tok = STATE.token || '';
+      let rpcName = '';
+      let params = {};
+
+      switch (action) {
+        case 'auth_status':
+          rpcName = 'lcc_auth_status'; params = { p_token: tok }; break;
+        case 'login':
+          rpcName = 'lcc_login'; params = { p_username: b.username || '', p_password: b.password || '' }; break;
+        case 'logout':
+          rpcName = 'lcc_logout'; params = { p_token: tok }; break;
+        case 'state':
+          rpcName = 'lcc_get_state'; params = { p_token: tok, p_session_id: Number(q.session_id || 0) }; break;
+        case 'player_buzz':
+          rpcName = 'lcc_player_buzz'; params = { p_token: tok, p_session_id: Number(b.session_id || 0) }; break;
+        case 'admin_game_control':
+          rpcName = 'lcc_admin_game_control'; params = { p_token: tok, p_session_id: Number(b.session_id || 0), p_command: b.command || '' }; break;
+        case 'admin_judge':
+          rpcName = 'lcc_admin_judge'; params = { p_token: tok, p_session_id: Number(b.session_id || 0), p_buzzer_event_id: Number(b.buzzer_event_id || 0), p_verdict: b.verdict || '' }; break;
+        case 'admin_competitions_list':
+          rpcName = 'lcc_admin_competitions_list'; params = { p_token: tok }; break;
+        case 'admin_competition_save':
+          rpcName = 'lcc_admin_competition_save'; params = { p_token: tok, p_id: Number(b.id || 0), p_name: b.name || '', p_description: b.description || '' }; break;
+        case 'admin_competition_activate':
+          rpcName = 'lcc_admin_competition_activate'; params = { p_token: tok, p_id: Number(b.id || 0) }; break;
+        case 'admin_competition_delete':
+          rpcName = 'lcc_admin_competition_delete'; params = { p_token: tok, p_id: Number(b.id || 0) }; break;
+        case 'admin_competition_toggle_winner':
+          rpcName = 'lcc_admin_competition_toggle_winner'; params = { p_token: tok, p_competition_id: Number(b.competition_id || 0), p_show: !!b.show }; break;
+        case 'admin_competition_accumulation':
+          rpcName = 'lcc_admin_competition_accumulation'; params = { p_token: tok, p_competition_id: Number(q.competition_id || 0) }; break;
+        case 'admin_sessions_list':
+          rpcName = 'lcc_admin_sessions_list'; params = { p_token: tok, p_competition_id: Number(q.competition_id || 0) }; break;
+        case 'admin_session_save':
+          rpcName = 'lcc_admin_session_save';
+          params = {
+            p_token: tok, p_id: Number(b.id || 0), p_competition_id: Number(b.competition_id || 0),
+            p_session_name: b.session_name || '', p_max_teams: Number(b.max_teams || 6),
+            p_correct_score: Number(b.correct_score || 100), p_wrong_score: Number(b.wrong_score || -50),
+            p_imperfect_score: Number(b.imperfect_score || 50), p_deduct_on_wrong: !!b.deduct_on_wrong
+          }; break;
+        case 'admin_session_activate':
+          rpcName = 'lcc_admin_session_activate'; params = { p_token: tok, p_id: Number(b.id || 0) }; break;
+        case 'admin_session_delete':
+          rpcName = 'lcc_admin_session_delete'; params = { p_token: tok, p_id: Number(b.id || 0) }; break;
+        case 'admin_session_participants_get':
+          rpcName = 'lcc_admin_session_participants_get'; params = { p_token: tok, p_session_id: Number(q.session_id || 0) }; break;
+        case 'admin_session_participants_save':
+          rpcName = 'lcc_admin_session_participants_save'; params = { p_token: tok, p_session_id: Number(b.session_id || 0), p_team_ids: b.team_ids || [] }; break;
+        case 'admin_players_list':
+          rpcName = 'lcc_admin_players_list'; params = { p_token: tok }; break;
+        case 'admin_player_save':
+          rpcName = 'lcc_admin_player_save'; params = { p_token: tok, p_id: Number(b.id || 0), p_team_name: b.team_name || '', p_username: b.username || '', p_password: b.password || '' }; break;
+        case 'admin_player_delete':
+          rpcName = 'lcc_admin_player_delete'; params = { p_token: tok, p_id: Number(b.id || 0) }; break;
+        case 'admin_history_list':
+          rpcName = 'lcc_admin_history_list'; params = { p_token: tok }; break;
+        default:
+          return { ok: false, error: 'Endpoint tidak dikenal: ' + action };
+      }
+
+      const { data, error } = await sb.rpc(rpcName, params);
+      if (error) {
+        return { ok: false, error: error.message || 'Gagal menghubungi Supabase.' };
+      }
+      if (data && data.token) {
+        STATE.token = data.token;
+        sessionStorage.setItem('lcc_supa_token', data.token);
+      }
+      if (data && data.unauthenticated) {
+        STATE.token = '';
+        sessionStorage.removeItem('lcc_supa_token');
+        stopPolling(); STATE.user = null; showView('login');
+      }
+      return data || { ok: false, error: 'Respon kosong dari server.' };
+    }
+
+    // =========================================================
+    // AUTH & BOOT
+    // =========================================================
+    function showView(v) {
+      document.getElementById('viewLogin').classList.toggle('hidden', v !== 'login');
+      document.getElementById('viewAdmin').classList.toggle('hidden', v !== 'admin');
+      document.getElementById('viewPlayer').classList.toggle('hidden', v !== 'player');
+      document.getElementById('topbar').classList.toggle('hidden', v === 'login');
+    }
+
+    async function boot() {
+      if (!sb) {
+        showView('login');
+        const errBox = document.getElementById('loginError');
+        errBox.textContent = 'Silakan isi SUPABASE_URL dan SUPABASE_ANON_KEY di file config.js terlebih dahulu.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      try {
+        const res = await api('auth_status');
+        if (res.poll_interval_ms) STATE.pollMs = res.poll_interval_ms;
+        if (res.authenticated && res.user) onAuthenticated(res.user);
+        else showView('login');
+      } catch (e) { showView('login'); }
+    }
+
+    async function handleLogin(ev) {
+      ev.preventDefault(); getAudioCtx();
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('btnLoginSubmit');
+      errBox.classList.add('hidden'); btn.disabled = true; btn.textContent = 'Memverifikasi...';
+      try {
+        const res = await api('login', 'POST', {
+          username: document.getElementById('loginUsername').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        if (!res.ok) { errBox.textContent = res.error || 'Login gagal.'; errBox.classList.remove('hidden'); return; }
+        document.getElementById('loginPassword').value = '';
+        onAuthenticated(res.user);
+      } catch (e) {
+        errBox.textContent = 'Gagal terhubung ke server.'; errBox.classList.remove('hidden');
+      } finally { btn.disabled = false; btn.textContent = 'Masuk ke Arena Kuis →'; }
+    }
+
+    function onAuthenticated(user) {
+      STATE.user = user;
+      STATE.lastEventId = null; STATE.lastBuzzerEventId = null;
+      STATE.winnerDismissedKey = null; STATE.playerSelectedSessionId = 0;
+      const pill = document.getElementById('userPill');
+      const btnTestBell = document.getElementById('btnTestBell');
+      if (user.role === 'admin') {
+        pill.textContent = 'ADMIN: ' + user.username;
+        if (btnTestBell) btnTestBell.classList.remove('hidden');
+        showView('admin'); switchAdminTab('control');
+        loadCompetitions(); loadSessions(); loadPlayers();
+      } else {
+        pill.textContent = 'REGU: ' + (user.team_name || user.username);
+        if (btnTestBell) btnTestBell.classList.add('hidden');
+        showView('player');
+      }
+      startPolling();
+    }
+
+    async function handleLogout() {
+      stopPolling(); closeWinnerOverlay(false);
+      try { await api('logout', 'POST'); } catch (e) {}
+      STATE.token = ''; sessionStorage.removeItem('lcc_supa_token');
+      STATE.user = null; showView('login');
+    }
+
+    // =========================================================
+    // REAL-TIME POLLING
+    // =========================================================
+    let rtDebounce = null;
+    function triggerRealtimeRefresh() {
+      if (rtDebounce) clearTimeout(rtDebounce);
+      rtDebounce = setTimeout(() => { pollOnce(); }, 60);
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollOnce();
+      if (sb) {
+        STATE.rtChannel = sb.channel('lcc-realtime-sync')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'game_sessions' }, triggerRealtimeRefresh)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'scores' }, triggerRealtimeRefresh)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'game_events' }, triggerRealtimeRefresh)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'competitions' }, triggerRealtimeRefresh)
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') setConnectionStatus(true);
+          });
+      }
+      STATE.pollTimer = setInterval(pollOnce, STATE.pollMs);
+    }
+
+    function stopPolling() {
+      if (STATE.pollTimer) { clearInterval(STATE.pollTimer); STATE.pollTimer = null; }
+      if (STATE.rtChannel && sb) {
+        sb.removeChannel(STATE.rtChannel);
+        STATE.rtChannel = null;
+      }
+    }
+
+    async function pollOnce() {
+      if (!STATE.user) return;
+      if (!navigator.onLine) { setConnectionStatus(false); return; }
+      try {
+        const q = (STATE.user.role === 'player' && STATE.playerSelectedSessionId > 0) ? ('session_id=' + STATE.playerSelectedSessionId) : '';
+        const res = await api('state', 'GET', null, q);
+        if (!res.ok) return;
+        setConnectionStatus(true);
+        STATE.latestState = res;
+        processRealtimeUpdates(res);
+      } catch (e) { setConnectionStatus(false); }
+    }
+
+    function processRealtimeUpdates(data) {
+      const sess = data.session;
+
+      if (data.latest_event && data.latest_event.id) {
+        const evId = Number(data.latest_event.id);
+        if (STATE.lastEventId !== null && evId > STATE.lastEventId) {
+          const et = data.latest_event.event_type;
+          if (et === 'correct' || et === 'wrong' || et === 'imperfect') {
+            showResultOverlay(et, data.latest_event.team_name || data.latest_event.note, Number(data.latest_event.score_change));
+          }
+        }
+        STATE.lastEventId = evId;
+      } else if (STATE.lastEventId === null) { STATE.lastEventId = 0; }
+
+      const curBuzzId = data.active_buzzer ? Number(data.active_buzzer.id) : null;
+      if (curBuzzId && curBuzzId !== STATE.lastBuzzerEventId) {
+        if (STATE.user && STATE.user.role === 'admin') {
+          playSfx('admin_bell');
+          showToast('🔔 ' + data.active_buzzer.team_name + ' menekan tombol buzzer!', 'info');
+        } else {
+          playSfx('buzz');
+        }
+      }
+      STATE.lastBuzzerEventId = curBuzzId;
+
+      if (STATE.user.role === 'admin') renderAdminState(data);
+      else renderPlayerState(data);
+
+      // Prioritas Overlay Pemenang: 1) Broadcast Akumulasi Lomba, 2) Sesi Selesai
+      if (data.competition_winner_broadcast) {
+        const bc = data.competition_winner_broadcast;
+        const key = 'comp_' + bc.competition_id;
+        STATE.activeBroadcastCompId = bc.competition_id;
+        if (STATE.winnerDismissedKey !== key) {
+          renderWinnerOverlay('competition', bc.competition_name, bc.standings, bc.sessions);
+        }
+      } else if (sess && sess.status === 'finished') {
+        STATE.activeBroadcastCompId = null;
+        const key = 'sess_' + sess.id;
+        if (STATE.winnerDismissedKey !== key) {
+          renderWinnerOverlay('session', sess.competition_name + ' — ' + sess.session_name, data.leaderboard, []);
+        }
+      } else {
+        STATE.activeBroadcastCompId = null;
+        closeWinnerOverlay(false);
+      }
+    }
+
+    // =========================================================
+    // ADMIN: TABS & PANEL KONTROL
+    // =========================================================
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.querySelectorAll('.admin-tab').forEach(s => s.classList.add('hidden'));
+      const el = document.getElementById('adminTab-' + tab);
+      if (el) el.classList.remove('hidden');
+      if (tab === 'competitions') { loadCompetitions(); loadSessions(); loadPlayers(); }
+      if (tab === 'players') loadPlayers();
+      if (tab === 'accumulation') { loadCompetitions().then(() => loadCompetitionAccumulation()); }
+      if (tab === 'history') loadHistory();
+    }
+
+    function setAdminLbMode(mode) {
+      STATE.adminLbMode = mode;
+      document.getElementById('admLbTabSession').classList.toggle('active', mode === 'session');
+      document.getElementById('admLbTabAcc').classList.toggle('active', mode === 'accumulation');
+      if (STATE.latestState) renderAdminState(STATE.latestState);
+    }
+
+    function renderAdminState(data) {
+      const sess = data.session;
+      const noSess = document.getElementById('adminNoSessionBanner');
+      const content = document.getElementById('adminControlContent');
+      if (!sess) { noSess.classList.remove('hidden'); content.classList.add('hidden'); return; }
+      noSess.classList.add('hidden'); content.classList.remove('hidden');
+
+      document.getElementById('admCompBadge').textContent = 'LOMBA: ' + sess.competition_name;
+      document.getElementById('admSessionTitle').textContent = sess.session_name;
+      const wrongDisplay = sess.deduct_on_wrong ? (sess.wrong_score > 0 ? -sess.wrong_score : sess.wrong_score) : 0;
+      document.getElementById('admSessionRules').textContent =
+        `Aturan Nilai: Benar (+${sess.correct_score}) | Salah (${wrongDisplay}) | Kurang Sempurna (+${sess.imperfect_score}) | Peserta Sesi: ${data.leaderboard.length}/${sess.max_teams} Regu`;
+
+      document.getElementById('admRoundBadge').textContent = 'RONDE #' + sess.round_number;
+      const stBadge = document.getElementById('admStatusBadge');
+      stBadge.className = 'badge badge-' + sess.status;
+      stBadge.textContent = statusLabel(sess.status);
+
+      document.getElementById('btnCmdStart').disabled = (sess.status === 'running');
+      document.getElementById('btnCmdPause').disabled = (sess.status !== 'running');
+      document.getElementById('btnCmdResume').disabled = (sess.status !== 'paused');
+      document.getElementById('btnCmdResetAll').disabled = (sess.status !== 'running' && sess.status !== 'paused');
+      document.getElementById('btnCmdFinish').disabled = (sess.status === 'finished');
+      document.getElementById('btnShowSessionWinner').classList.toggle('hidden', sess.status !== 'finished');
+
+      const btnBc = document.getElementById('btnBroadcastCompWinner');
+      btnBc.textContent = sess.comp_show_final_winner ? '✕ Tutup Pemenang Akumulasi Lomba' : '🏆 Umumkan Pemenang Akumulasi Lomba';
+
+      document.getElementById('lblPtsCorrect').textContent = `(+${sess.correct_score})`;
+      document.getElementById('lblPtsWrong').textContent = `(${wrongDisplay})`;
+      document.getElementById('lblPtsImperfect').textContent = `(+${sess.imperfect_score})`;
+
+      const box = document.getElementById('activePlayerBox');
+      const hasWinner = !!data.active_buzzer;
+      if (hasWinner) {
+        box.classList.add('has-winner');
+        document.getElementById('activePlayerLabel').textContent = 'PEMAIN AKTIF (PENEKAN TERCEPAT)';
+        document.getElementById('activePlayerName').textContent = data.active_buzzer.team_name;
+        document.getElementById('activePlayerMeta').textContent = `Waktu respons: ${data.active_buzzer.response_ms} ms • Pukul ${data.active_buzzer.pressed_at.slice(11)}`;
+      } else {
+        box.classList.remove('has-winner');
+        document.getElementById('activePlayerLabel').textContent = 'STATUS BUZZER';
+        document.getElementById('activePlayerName').textContent = sess.status === 'running' ? 'SIAP MENERIMA BUZZER...' : statusLabel(sess.status);
+        document.getElementById('activePlayerMeta').textContent = sess.status === 'running' ? 'Semua peserta sesi dalam mode STANDBY.' : 'Tekan MULAI PERMAINAN untuk membuka buzzer.';
+      }
+
+      const canJudge = hasWinner && !STATE.judgeSubmitting;
+      ['btnJudgeCorrect','btnJudgeWrong','btnJudgeImperfect','btnJudgeReset'].forEach(id => document.getElementById(id).disabled = !canJudge);
+
+      const pressWrap = document.getElementById('roundPressesList');
+      if (!data.round_presses || data.round_presses.length === 0) {
+        pressWrap.innerHTML = '<span style="color:var(--slate-400);">Belum ada regu yang menekan pada ronde ini.</span>';
+      } else {
+        pressWrap.innerHTML = data.round_presses.map((p, idx) => `<div style="display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+          <span><b>#${idx+1}</b> ${esc(p.team_name)} ${p.status === 'winner' ? '<span class="badge badge-running" style="margin-left:6px;">TERPILIH</span>' : '<span class="badge badge-not_started" style="margin-left:6px;">TERKUNCI</span>'}</span>
+          <span style="color:var(--blue-cyan); font-weight:700;">${p.response_ms} ms</span>
+        </div>`).join('');
+      }
+
+      renderDualLeaderboard('admLeaderboardHead', 'admLeaderboardBody', STATE.adminLbMode, data.leaderboard, data.competition_accumulation ? data.competition_accumulation.standings : [], data.active_buzzer ? Number(data.active_buzzer.team_id) : null, null);
+    }
+
+    function renderDualLeaderboard(headId, bodyId, mode, sessList, accList, activeTeamId, myTeamId) {
+      const head = document.getElementById(headId);
+      const body = document.getElementById(bodyId);
+      if (mode === 'session') {
+        head.innerHTML = '<tr><th>No</th><th>Nama Regu</th><th>Benar</th><th>Salah</th><th>K. Semp</th><th>Skor Sesi</th><th>Akumulasi</th></tr>';
+        if (!sessList || sessList.length === 0) {
+          body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--slate-400);">Belum ada peserta ditambahkan ke sesi ini.</td></tr>';
+          return;
+        }
+        body.innerHTML = sessList.map(r => {
+          const isAct = activeTeamId && Number(r.team_id) === activeTeamId;
+          const isMe = myTeamId && Number(r.team_id) === myTeamId;
+          const rkCls = r.rank <= 3 ? ('rank-' + r.rank) : '';
+          let delta = r.last_change > 0 ? `<span class="delta-pos">+${r.last_change}</span>` : (r.last_change < 0 ? `<span class="delta-neg">${r.last_change}</span>` : '');
+          return `<tr class="${isAct ? 'row-active' : (isMe ? 'row-me' : '')}">
+            <td><span class="rank-pill ${rkCls}">${r.rank}</span>${r.is_tied ? ' <span style="font-size:10px;color:var(--gold);">(Seri)</span>' : ''}</td>
+            <td><b>${esc(r.team_name)}</b> ${isAct ? '<span class="badge badge-paused">⚡ AKTIF</span>' : ''} ${isMe ? '<span class="badge badge-finished">ANDA</span>' : ''}</td>
+            <td style="color:#34d399;font-weight:700;">${r.correct_count}</td>
+            <td style="color:#f87171;font-weight:700;">${r.wrong_count}</td>
+            <td style="color:#fbbf24;font-weight:700;">${r.imperfect_count}</td>
+            <td class="font-display" style="font-weight:900;color:var(--gold-light);">${r.total_score}${delta}</td>
+            <td class="font-display" style="font-weight:800;color:#38bdf8;">${r.accumulated_score}</td>
+          </tr>`;
+        }).join('');
+      } else {
+        head.innerHTML = '<tr><th>No</th><th>Nama Regu</th><th>Sesi Diikuti</th><th>Total Benar</th><th>Total Salah</th><th>Total Akumulasi</th></tr>';
+        if (!accList || accList.length === 0) {
+          body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--slate-400);">Belum ada data akumulasi lomba.</td></tr>';
+          return;
+        }
+        body.innerHTML = accList.map(r => {
+          const isMe = myTeamId && Number(r.team_id) === myTeamId;
+          const rkCls = r.rank <= 3 ? ('rank-' + r.rank) : '';
+          return `<tr class="${isMe ? 'row-me' : ''}">
+            <td><span class="rank-pill ${rkCls}">${r.rank}</span>${r.is_tied ? ' <span style="font-size:10px;color:var(--gold);">(Seri)</span>' : ''}</td>
+            <td><b>${esc(r.team_name)}</b> ${isMe ? '<span class="badge badge-finished">ANDA</span>' : ''}</td>
+            <td>${r.sessions_joined} sesi</td>
+            <td style="color:#34d399;font-weight:700;">${r.correct_count}</td>
+            <td style="color:#f87171;font-weight:700;">${r.wrong_count}</td>
+            <td class="font-display" style="font-weight:900;font-size:15px;color:var(--gold-light);">${r.total_score}</td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    async function sendGameControl(cmd) {
+      if (!STATE.latestState || !STATE.latestState.session) return;
+      const res = await api('admin_game_control', 'POST', { session_id: STATE.latestState.session.id, command: cmd });
+      if (!res.ok) { showToast(res.error || 'Gagal.', 'error'); return; }
+      if (cmd === 'finish') STATE.winnerDismissedKey = null;
+      showToast('Status permainan diperbarui.', 'success');
+      pollOnce();
+    }
+
+    function confirmFinishQuiz() {
+      if (confirm('Akhiri sesi ini? Buzzer akan dikunci dan pemenang sesi akan diumumkan ke seluruh peserta sesi.')) sendGameControl('finish');
+    }
+
+    async function submitJudge(verdict) {
+      if (STATE.judgeSubmitting || !STATE.latestState || !STATE.latestState.active_buzzer) return;
+      STATE.judgeSubmitting = true;
+      try {
+        const res = await api('admin_judge', 'POST', {
+          session_id: STATE.latestState.session.id,
+          buzzer_event_id: STATE.latestState.active_buzzer.id,
+          verdict
+        });
+        if (!res.ok) showToast(res.error || 'Penilaian gagal.', 'error');
+        else if (verdict === 'reset_player') showToast('Pemain aktif dilepas tanpa nilai.', 'info');
+        else showToast(`Nilai tersimpan untuk ${res.team_name} (${res.score_change >= 0 ? '+' : ''}${res.score_change}).`, 'success');
+        await pollOnce();
+      } finally { STATE.judgeSubmitting = false; }
+    }
+
+    async function toggleActiveCompWinnerBroadcast() {
+      if (!STATE.latestState || !STATE.latestState.session) return;
+      const cid = STATE.latestState.session.competition_id;
+      const nextShow = STATE.latestState.session.comp_show_final_winner ? 0 : 1;
+      const res = await api('admin_competition_toggle_winner', 'POST', { competition_id: cid, show: nextShow });
+      if (res.ok) {
+        STATE.winnerDismissedKey = null;
+        showToast(nextShow ? 'Pengumuman Pemenang Akumulasi Lomba ditampilkan di semua perangkat!' : 'Pengumuman Pemenang Lomba ditutup.', 'success');
+        pollOnce();
+      }
+    }
+
+    async function stopCompetitionBroadcast() {
+      const cid = STATE.activeBroadcastCompId || (STATE.latestState && STATE.latestState.session ? STATE.latestState.session.competition_id : 0);
+      if (!cid) { closeWinnerOverlay(); return; }
+      await api('admin_competition_toggle_winner', 'POST', { competition_id: cid, show: 0 });
+      closeWinnerOverlay(false);
+      pollOnce();
+    }
+
+    // =========================================================
+    // ADMIN: COMPETITIONS & SESSIONS CRUD
+    // =========================================================
+    async function loadCompetitions() {
+      const res = await api('admin_competitions_list');
+      if (!res.ok) return;
+      STATE.competitionsCache = res.competitions || [];
+      const wrap = document.getElementById('competitionsListWrap');
+      if (STATE.competitionsCache.length === 0) {
+        wrap.innerHTML = '<div style="color:var(--slate-400);font-size:13.5px;">Belum ada Lomba. Buat Lomba terlebih dahulu.</div>';
+      } else {
+        wrap.innerHTML = STATE.competitionsCache.map(c => {
+          const isAct = Number(c.is_active) === 1;
+          return `<div style="background:rgba(5,13,28,0.65);border:1px solid ${isAct ? 'var(--gold)' : 'rgba(255,255,255,0.08)'};border-radius:12px;padding:13px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div style="font-weight:800;font-size:15px;">${esc(c.name)} ${isAct ? '<span class="badge badge-gold">AKTIF</span>' : ''}</div>
+                ${c.description ? `<div style="font-size:12px;color:var(--slate-300);margin-top:2px;">${esc(c.description)}</div>` : ''}
+                <div style="font-size:11.5px;color:var(--slate-400);margin-top:4px;">${c.session_count} Sesi • ${c.team_count} Regu Terlibat</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap;">
+              ${!isAct ? `<button class="btn btn-gold btn-sm" onclick="activateCompetition(${c.id})">Aktifkan</button>` : ''}
+              <button class="btn btn-ghost btn-sm" onclick="editCompetition(${c.id})">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteCompetition(${c.id})">Hapus</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Populate dropdowns
+      const opts = STATE.competitionsCache.map(c => `<option value="${c.id}">${esc(c.name)} ${Number(c.is_active) ? '(Aktif)' : ''}</option>`).join('');
+      const sSel = document.getElementById('sessCompId');
+      const prevS = sSel.value;
+      sSel.innerHTML = opts || '<option value="">-- Buat Lomba dulu --</option>';
+      if (prevS) sSel.value = prevS;
+
+      const fSel = document.getElementById('filterSessComp');
+      const prevF = fSel.value;
+      fSel.innerHTML = '<option value="0">Semua Lomba</option>' + opts;
+      if (prevF) fSel.value = prevF;
+
+      const aSel = document.getElementById('accCompSelect');
+      const prevA = aSel.value;
+      aSel.innerHTML = opts || '<option value="">-- Belum ada Lomba --</option>';
+      if (prevA && STATE.competitionsCache.some(x => String(x.id) === String(prevA))) aSel.value = prevA;
+    }
+
+    async function saveCompetition(ev) {
+      ev.preventDefault();
+      const res = await api('admin_competition_save', 'POST', {
+        id: Number(document.getElementById('compId').value),
+        name: document.getElementById('compName').value.trim(),
+        description: document.getElementById('compDesc').value.trim()
+      });
+      if (!res.ok) { showToast(res.error || 'Gagal menyimpan lomba.', 'error'); return; }
+      showToast(res.message, 'success');
+      resetCompForm(); await loadCompetitions(); pollOnce();
+    }
+    function editCompetition(id) {
+      const c = STATE.competitionsCache.find(x => Number(x.id) === Number(id));
+      if (!c) return;
+      document.getElementById('compFormTitle').textContent = '✏ Edit Lomba';
+      document.getElementById('compId').value = c.id;
+      document.getElementById('compName').value = c.name;
+      document.getElementById('compDesc').value = c.description || '';
+    }
+    function resetCompForm() {
+      document.getElementById('compFormTitle').textContent = '➕ Buat Lomba Baru';
+      document.getElementById('compId').value = '0';
+      document.getElementById('compForm').reset();
+    }
+    async function activateCompetition(id) {
+      if ((await api('admin_competition_activate', 'POST', { id })).ok) { showToast('Lomba diaktifkan.', 'success'); loadCompetitions(); pollOnce(); }
+    }
+    async function deleteCompetition(id) {
+      if (!confirm('Hapus Lomba ini beserta seluruh sesi dan nilainya?')) return;
+      if ((await api('admin_competition_delete', 'POST', { id })).ok) { showToast('Lomba dihapus.', 'info'); loadCompetitions(); loadSessions(); pollOnce(); }
+    }
+
+    async function loadSessions() {
+      const cid = Number(document.getElementById('filterSessComp').value || 0);
+      const res = await api('admin_sessions_list', 'GET', null, cid > 0 ? ('competition_id=' + cid) : '');
+      if (!res.ok) return;
+      STATE.sessionsCache = res.sessions || [];
+      const wrap = document.getElementById('sessionsListWrap');
+      if (STATE.sessionsCache.length === 0) {
+        wrap.innerHTML = '<div style="color:var(--slate-400);font-size:13.5px;">Belum ada sesi. Buat sesi di formulir sebelah kiri.</div>';
+        return;
+      }
+      wrap.innerHTML = STATE.sessionsCache.map(s => {
+        const isCur = Number(s.is_current) === 1;
+        return `<div style="background:rgba(5,13,28,0.65);border:1px solid ${isCur ? 'var(--blue-cyan)' : 'rgba(255,255,255,0.08)'};border-radius:12px;padding:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-size:11px;color:var(--gold);font-weight:800;">${esc(s.competition_name)}</div>
+              <div style="font-weight:800;font-size:15px;margin-top:2px;">${esc(s.session_name)} ${isCur ? '<span class="badge badge-running" style="margin-left:5px;">SESI AKTIF</span>' : ''}</div>
+              <div style="font-size:12px;color:var(--slate-400);margin-top:4px;">
+                Peserta: <b style="color:#fff;">${s.participant_count}/${s.max_teams}</b> • Benar: +${s.correct_score} • Salah: ${Number(s.deduct_on_wrong) ? s.wrong_score : 0} • K. Sempurna: +${s.imperfect_score}
+              </div>
+            </div>
+            <span class="badge badge-${s.status}">${statusLabel(s.status)}</span>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:12px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="openParticipantsModal(${s.id})">👥 Kelola Peserta (${s.participant_count})</button>
+            ${!isCur ? `<button class="btn btn-primary btn-sm" onclick="activateSession(${s.id})">Aktifkan Sesi</button>` : ''}
+            <button class="btn btn-ghost btn-sm" onclick="editSession(${s.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSession(${s.id})">Hapus</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function saveSession(ev) {
+      ev.preventDefault();
+      const res = await api('admin_session_save', 'POST', {
+        id: Number(document.getElementById('sessId').value),
+        competition_id: Number(document.getElementById('sessCompId').value),
+        session_name: document.getElementById('sessName').value.trim(),
+        max_teams: Number(document.getElementById('sessMaxTeams').value),
+        correct_score: Number(document.getElementById('sessCorrect').value),
+        wrong_score: Number(document.getElementById('sessWrong').value),
+        imperfect_score: Number(document.getElementById('sessImperfect').value),
+        deduct_on_wrong: document.getElementById('sessDeductWrong').checked ? 1 : 0
+      });
+      if (!res.ok) { showToast(res.error || 'Gagal menyimpan sesi.', 'error'); return; }
+      showToast(res.message, 'success');
+      resetSessionForm(); loadCompetitions(); loadSessions(); pollOnce();
+    }
+    function editSession(id) {
+      const s = STATE.sessionsCache.find(x => Number(x.id) === Number(id));
+      if (!s) return;
+      document.getElementById('sessionFormTitle').textContent = '✏ Edit Sesi';
+      document.getElementById('sessId').value = s.id;
+      document.getElementById('sessCompId').value = s.competition_id;
+      document.getElementById('sessName').value = s.session_name;
+      document.getElementById('sessMaxTeams').value = s.max_teams;
+      document.getElementById('sessCorrect').value = s.correct_score;
+      document.getElementById('sessWrong').value = s.wrong_score;
+      document.getElementById('sessImperfect').value = s.imperfect_score;
+      document.getElementById('sessDeductWrong').checked = Number(s.deduct_on_wrong) === 1;
+    }
+    function resetSessionForm() {
+      document.getElementById('sessionFormTitle').textContent = '➕ Buat Sesi di Dalam Lomba';
+      document.getElementById('sessId').value = '0';
+      document.getElementById('sessName').value = '';
+      document.getElementById('sessMaxTeams').value = 6;
+      document.getElementById('sessCorrect').value = 100;
+      document.getElementById('sessWrong').value = -50;
+      document.getElementById('sessImperfect').value = 50;
+      document.getElementById('sessDeductWrong').checked = true;
+    }
+    async function activateSession(id) {
+      if ((await api('admin_session_activate', 'POST', { id })).ok) { showToast('Sesi aktif diganti.', 'success'); loadCompetitions(); loadSessions(); pollOnce(); }
+    }
+    async function deleteSession(id) {
+      if (!confirm('Hapus sesi ini beserta seluruh nilainya?')) return;
+      if ((await api('admin_session_delete', 'POST', { id })).ok) { showToast('Sesi dihapus.', 'info'); loadCompetitions(); loadSessions(); pollOnce(); }
+    }
+
+    // =========================================================
+    // MODAL KELOLA PESERTA SESI
+    // =========================================================
+    async function openParticipantsModal(sessionId) {
+      const s = STATE.sessionsCache.find(x => Number(x.id) === Number(sessionId));
+      if (!s) return;
+      STATE.modalSession = s;
+      await loadPlayers();
+      const res = await api('admin_session_participants_get', 'GET', null, 'session_id=' + sessionId);
+      const selected = new Set((res.team_ids || []).map(Number));
+
+      document.getElementById('mpTitle').textContent = `${s.competition_name} — ${s.session_name}`;
+      const listEl = document.getElementById('mpCheckList');
+      if (STATE.playersCache.length === 0) {
+        listEl.innerHTML = '<div style="color:var(--slate-400);padding:12px 0;">Belum ada akun pemain. Buat akun pemain terlebih dahulu di tab <b>Manajemen Pemain</b>.</div>';
+      } else {
+        listEl.innerHTML = STATE.playersCache.map(p => `<label class="check-item">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" class="mp-cb" value="${p.id}" ${selected.has(Number(p.id)) ? 'checked' : ''} onchange="updateMpCount()" style="width:18px;height:18px;accent-color:var(--blue-cyan);">
+            <div>
+              <div style="font-weight:800;color:#fff;">${esc(p.team_name)}</div>
+              <div style="font-size:12px;color:var(--slate-400);">Username: ${esc(p.username)}</div>
+            </div>
+          </div>
+        </label>`).join('');
+      }
+      updateMpCount();
+      document.getElementById('modalParticipants').classList.remove('hidden');
+    }
+    function updateMpCount() {
+      const cnt = document.querySelectorAll('.mp-cb:checked').length;
+      const max = STATE.modalSession ? STATE.modalSession.max_teams : 0;
+      document.getElementById('mpCountInfo').textContent = `${cnt} / maks ${max} regu`;
+    }
+    function closeParticipantsModal() { document.getElementById('modalParticipants').classList.add('hidden'); }
+    async function saveSessionParticipants() {
+      if (!STATE.modalSession) return;
+      const ids = Array.from(document.querySelectorAll('.mp-cb:checked')).map(cb => Number(cb.value));
+      const res = await api('admin_session_participants_save', 'POST', { session_id: STATE.modalSession.id, team_ids: ids });
+      if (!res.ok) { showToast(res.error || 'Gagal menyimpan peserta.', 'error'); return; }
+      showToast(res.message, 'success');
+      closeParticipantsModal();
+      loadCompetitions(); loadSessions(); loadPlayers(); pollOnce();
+    }
+
+    // =========================================================
+    // ADMIN: MASTER PLAYERS CRUD
+    // =========================================================
+    async function loadPlayers() {
+      const res = await api('admin_players_list');
+      if (!res.ok) return;
+      STATE.playersCache = res.players || [];
+      const tbody = document.getElementById('playersTableBody');
+      if (!tbody) return;
+      if (STATE.playersCache.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--slate-400);">Belum ada akun pemain.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = STATE.playersCache.map(p => {
+        const sessBadges = (p.sessions || []).length > 0
+          ? p.sessions.map(s => `<span class="badge badge-finished" style="margin:2px;text-transform:none;">${esc(s.competition_name)}: ${esc(s.session_name)}</span>`).join('')
+          : '<span style="font-size:12px;color:var(--slate-400);">Belum ditambahkan ke sesi</span>';
+        return `<tr>
+          <td><b>${esc(p.team_name)}</b></td>
+          <td><code style="background:#050d1c;padding:3px 7px;border-radius:6px;color:var(--blue-cyan);">${esc(p.username)}</code></td>
+          <td>${sessBadges}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-ghost btn-sm" onclick="editPlayer(${p.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePlayer(${p.id})">Hapus</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function savePlayer(ev) {
+      ev.preventDefault();
+      const res = await api('admin_player_save', 'POST', {
+        id: Number(document.getElementById('plId').value),
+        team_name: document.getElementById('plTeamName').value.trim(),
+        username: document.getElementById('plUsername').value.trim(),
+        password: document.getElementById('plPassword').value
+      });
+      if (!res.ok) { showToast(res.error || 'Gagal menyimpan akun regu.', 'error'); return; }
+      showToast(res.message, 'success');
+      resetPlayerForm(); loadPlayers();
+    }
+    function editPlayer(id) {
+      const p = STATE.playersCache.find(x => Number(x.id) === Number(id));
+      if (!p) return;
+      document.getElementById('playerFormTitle').textContent = '✏ Edit Akun Pemain / Regu';
+      document.getElementById('plId').value = p.id;
+      document.getElementById('plTeamName').value = p.team_name;
+      document.getElementById('plUsername').value = p.username;
+      document.getElementById('plPassword').value = '';
+      document.getElementById('plPwHint').textContent = '(kosongkan jika tidak mengubah password)';
+    }
+    function resetPlayerForm() {
+      document.getElementById('playerFormTitle').textContent = '➕ Tambah Akun Pemain / Regu (Master)';
+      document.getElementById('plId').value = '0';
+      document.getElementById('plTeamName').value = '';
+      document.getElementById('plUsername').value = '';
+      document.getElementById('plPassword').value = '';
+      document.getElementById('plPwHint').textContent = '(minimal 4 karakter)';
+    }
+    async function deletePlayer(id) {
+      if (!confirm('Hapus akun regu ini dari sistem?')) return;
+      if ((await api('admin_player_delete', 'POST', { id })).ok) { showToast('Akun regu dihapus.', 'info'); loadPlayers(); pollOnce(); }
+    }
+
+    // =========================================================
+    // ADMIN: AKUMULASI SEMUA SESI DALAM SATU LOMBA
+    // =========================================================
+    async function loadCompetitionAccumulation() {
+      const cid = Number(document.getElementById('accCompSelect').value || 0);
+      const res = await api('admin_competition_accumulation', 'GET', null, cid > 0 ? ('competition_id=' + cid) : '');
+      if (!res.ok || !res.competition) {
+        document.getElementById('accPodiumPreview').innerHTML = '';
+        document.getElementById('accTableHead').innerHTML = '';
+        document.getElementById('accTableBody').innerHTML = '<tr><td style="text-align:center;color:var(--slate-400);padding:20px;">Belum ada Lomba.</td></tr>';
+        return;
+      }
+      STATE.accCache = res;
+      const isBc = Number(res.competition.show_final_winner) === 1;
+      document.getElementById('btnAccBroadcast').textContent = isBc ? '✕ Hentikan Tampilan Pemenang di Perangkat' : '📢 Tampilkan Pemenang ke Semua Perangkat';
+
+      renderPodiumInto('accPodiumPreview', res.standings);
+
+      const sessCols = (res.sessions || []).map(s => `<th>${esc(s.session_name)}</th>`).join('');
+      document.getElementById('accTableHead').innerHTML = `<tr><th>Peringkat</th><th>Nama Regu</th>${sessCols}<th>Benar</th><th>Salah</th><th>K. Semp</th><th>TOTAL AKUMULASI</th></tr>`;
+
+      if (!res.standings || res.standings.length === 0) {
+        document.getElementById('accTableBody').innerHTML = `<tr><td colspan="${6 + (res.sessions || []).length}" style="text-align:center;color:var(--slate-400);padding:18px;">Belum ada peserta di sesi-sesi lomba ini.</td></tr>`;
+        return;
+      }
+      document.getElementById('accTableBody').innerHTML = res.standings.map(r => {
+        const scCells = (res.sessions || []).map(s => {
+          const val = r.session_scores ? r.session_scores[s.id] : null;
+          return `<td>${val === null || val === undefined ? '<span style="color:var(--slate-400);">-</span>' : `<b>${val}</b>`}</td>`;
+        }).join('');
+        return `<tr>
+          <td><span class="rank-pill ${r.rank <= 3 ? 'rank-' + r.rank : ''}">${r.rank}</span>${r.is_tied ? ' <span style="font-size:10px;color:var(--gold);">(Seri)</span>' : ''}</td>
+          <td><b>${esc(r.team_name)}</b></td>
+          ${scCells}
+          <td style="color:#34d399;font-weight:700;">${r.correct_count}</td>
+          <td style="color:#f87171;font-weight:700;">${r.wrong_count}</td>
+          <td style="color:#fbbf24;font-weight:700;">${r.imperfect_count}</td>
+          <td class="font-display" style="font-weight:900;font-size:16px;color:var(--gold-light);">${r.total_score}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    async function toggleSelectedCompBroadcast() {
+      if (!STATE.accCache || !STATE.accCache.competition) return;
+      const c = STATE.accCache.competition;
+      const next = Number(c.show_final_winner) === 1 ? 0 : 1;
+      const res = await api('admin_competition_toggle_winner', 'POST', { competition_id: c.id, show: next });
+      if (res.ok) {
+        STATE.winnerDismissedKey = null;
+        showToast(next ? 'Pemenang Akumulasi Lomba ditampilkan ke semua perangkat!' : 'Tampilan pemenang dihentikan.', 'success');
+        loadCompetitionAccumulation();
+        pollOnce();
+      }
+    }
+
+    function printCompAccumulation() {
+      if (!STATE.accCache || !STATE.accCache.competition) return;
+      const c = STATE.accCache.competition;
+      const sessions = STATE.accCache.sessions || [];
+      const standings = STATE.accCache.standings || [];
+      const winners = standings.filter(r => r.rank === 1).map(r => r.team_name).join(' & ') || '-';
+      const sHead = sessions.map(s => `<th>${esc(s.session_name)}</th>`).join('');
+      const rows = standings.map(r => {
+        const cells = sessions.map(s => {
+          const v = r.session_scores ? r.session_scores[s.id] : null;
+          return `<td>${v === null || v === undefined ? '-' : v}</td>`;
+        }).join('');
+        return `<tr><td>#${r.rank}${r.is_tied ? ' (Seri)' : ''}</td><td>${esc(r.team_name)}</td>${cells}<td>${r.correct_count}</td><td>${r.wrong_count}</td><td>${r.imperfect_count}</td><td><b>${r.total_score}</b></td></tr>`;
+      }).join('');
+      document.getElementById('printArea').innerHTML = `
+        <h1 style="margin:0 0 6px;font-size:21px;">REKAP AKUMULASI NILAI LOMBA – LCC DIGITAL v1.0</h1>
+        <p style="margin:0 0 14px;font-size:14px;">
+          <b>Lomba:</b> ${esc(c.name)}<br>
+          <b>Jumlah Sesi:</b> ${sessions.length} Sesi<br>
+          <b>Juara Umum (Akumulasi):</b> ${esc(winners)}
+        </p>
+        <table><thead><tr><th>Peringkat</th><th>Nama Regu</th>${sHead}<th>Benar</th><th>Salah</th><th>K. Semp</th><th>Total Akumulasi</th></tr></thead><tbody>${rows}</tbody></table>
+      `;
+      window.print();
+    }
+
+    // =========================================================
+    // ADMIN: RIWAYAT PER SESI
+    // =========================================================
+    async function loadHistory() {
+      const wrap = document.getElementById('historyListWrap');
+      wrap.innerHTML = '<div style="color:var(--slate-400);">Memuat riwayat...</div>';
+      const res = await api('admin_history_list');
+      if (!res.ok) return;
+      STATE.historyCache = res.history || [];
+      if (STATE.historyCache.length === 0) {
+        wrap.innerHTML = '<div style="color:var(--slate-400);">Belum ada riwayat sesi.</div>';
+        return;
+      }
+      wrap.innerHTML = STATE.historyCache.map(h => {
+        const winText = (h.winners && h.winners.length) ? h.winners.join(' & ') : '-';
+        const rows = (h.standings || []).map(r => `<tr>
+          <td>#${r.rank}${r.is_tied ? ' (Seri)' : ''}</td>
+          <td><b>${esc(r.team_name)}</b></td>
+          <td>${r.correct_count}</td><td>${r.wrong_count}</td><td>${r.imperfect_count}</td>
+          <td><b>${r.total_score}</b></td>
+          <td style="color:#38bdf8;font-weight:700;">${r.accumulated_score}</td>
+        </tr>`).join('');
+        return `<div style="background:rgba(5,13,28,0.65);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+              <span class="badge badge-gold">${esc(h.competition_name)}</span>
+              <h3 style="font-size:16px;color:#fff;margin-top:5px;">${esc(h.session_name)}</h3>
+              <div style="font-size:12px;color:var(--slate-400);margin-top:3px;">Tanggal: ${esc(h.created_at)} • Pemenang Sesi: <b style="color:var(--gold-light);">${esc(winText)}</b></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-${h.status}">${statusLabel(h.status)}</span>
+              <button class="btn btn-gold btn-sm no-print" onclick="printSessionRecap(${h.id})">🖨 Cetak / PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Peringkat</th><th>Nama Regu</th><th>Benar</th><th>Salah</th><th>K. Semp</th><th>Skor Sesi</th><th>Akumulasi Lomba</th></tr></thead>
+            <tbody>${rows || '<tr><td colspan="7" style="text-align:center;color:var(--slate-400);">Tidak ada peserta.</td></tr>'}</tbody>
+          </table></div>
+        </div>`;
+      }).join('');
+    }
+
+    function printSessionRecap(sid) {
+      const h = STATE.historyCache.find(x => Number(x.id) === Number(sid));
+      if (!h) return;
+      const rows = (h.standings || []).map(r => `<tr>
+        <td>#${r.rank}${r.is_tied ? ' (Seri)' : ''}</td><td>${esc(r.team_name)}</td>
+        <td>${r.correct_count}</td><td>${r.wrong_count}</td><td>${r.imperfect_count}</td>
+        <td><b>${r.total_score}</b></td><td>${r.accumulated_score}</td>
+      </tr>`).join('');
+      document.getElementById('printArea').innerHTML = `
+        <h1 style="margin:0 0 6px;font-size:21px;">REKAP NILAI SESI – LCC DIGITAL v1.0</h1>
+        <p style="margin:0 0 14px;font-size:14px;">
+          <b>Lomba:</b> ${esc(h.competition_name)}<br>
+          <b>Sesi:</b> ${esc(h.session_name)}<br>
+          <b>Tanggal:</b> ${esc(h.created_at)} | <b>Pemenang Sesi:</b> ${esc((h.winners || []).join(' & ') || '-')}
+        </p>
+        <table><thead><tr><th>Peringkat</th><th>Nama Regu</th><th>Benar</th><th>Salah</th><th>K. Sempurna</th><th>Nilai Sesi</th><th>Akumulasi Lomba</th></tr></thead><tbody>${rows}</tbody></table>
+      `;
+      window.print();
+    }
+
+    // =========================================================
+    // PLAYER DASHBOARD & BUZZER
+    // =========================================================
+    function setPlayerLbMode(mode) {
+      STATE.playerLbMode = mode;
+      document.getElementById('plLbTabSession').classList.toggle('active', mode === 'session');
+      document.getElementById('plLbTabAcc').classList.toggle('active', mode === 'accumulation');
+      if (STATE.latestState) renderPlayerState(STATE.latestState);
+    }
+
+    function onPlayerSwitchSession() {
+      STATE.playerSelectedSessionId = Number(document.getElementById('plSessionSwitcher').value || 0);
+      STATE.lastEventId = null;
+      pollOnce();
+    }
+
+    function renderPlayerBuzzerOffline() {
+      const btn = document.getElementById('buzzerButton');
+      btn.className = 'buzzer-btn offline'; btn.disabled = true;
+      document.getElementById('buzzerMainText').textContent = 'KONEKSI TERPUTUS';
+      document.getElementById('buzzerSubText').textContent = 'MENYAMBUNGKAN ULANG KE SERVER...';
+    }
+
+    function renderPlayerState(data) {
+      const sess = data.session;
+      const me = data.my_team;
+      const enrolled = data.enrolled_sessions || [];
+
+      const banner = document.getElementById('plNotEnrolledBanner');
+      if (data.not_enrolled_reason) {
+        banner.textContent = '⚠️ ' + data.not_enrolled_reason;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // Switcher sesi jika pemain terdaftar di > 1 sesi
+      const sw = document.getElementById('plSessionSwitcher');
+      if (enrolled.length > 1) {
+        const curVal = sess ? String(sess.id) : '';
+        sw.innerHTML = enrolled.map(es => `<option value="${es.id}">${esc(es.competition_name)} – ${esc(es.session_name)}${Number(es.is_current) ? ' ★' : ''}</option>`).join('');
+        if (curVal) sw.value = curVal;
+        sw.classList.remove('hidden');
+      } else {
+        sw.classList.add('hidden');
+      }
+
+      document.getElementById('plBigTeamName').textContent = (me && me.team_name) || STATE.user.team_name || '-';
+      document.getElementById('plSessionTitle').textContent = sess ? `${sess.competition_name} — ${sess.session_name}` : 'Belum terdaftar pada sesi lomba manapun';
+
+      if (me) {
+        document.getElementById('plStatScore').textContent = me.total_score;
+        document.getElementById('plStatAcc').textContent = me.accumulated_score;
+        document.getElementById('plStatRank').textContent = '#' + me.rank + (me.is_tied ? ' (Seri)' : '');
+        document.getElementById('plStatCW').innerHTML = `<span style="color:#34d399;">${me.correct_count}</span> / <span style="color:#f87171;">${me.wrong_count}</span>`;
+      } else {
+        document.getElementById('plStatScore').textContent = '0';
+        document.getElementById('plStatAcc').textContent = '0';
+        document.getElementById('plStatRank').textContent = '#-';
+        document.getElementById('plStatCW').innerHTML = '<span style="color:#34d399;">0</span> / <span style="color:#f87171;">0</span>';
+      }
+
+      const stBadge = document.getElementById('plStatusBadge');
+      if (sess) {
+        document.getElementById('plRoundBadge').textContent = 'RONDE #' + sess.round_number;
+        stBadge.className = 'badge badge-' + sess.status;
+        stBadge.textContent = statusLabel(sess.status);
+      } else {
+        document.getElementById('plRoundBadge').textContent = 'RONDE #-';
+        stBadge.className = 'badge badge-not_started';
+        stBadge.textContent = 'BELUM TERDAFTAR';
+      }
+
+      const btn = document.getElementById('buzzerButton');
+      const mainTxt = document.getElementById('buzzerMainText');
+      const subTxt = document.getElementById('buzzerSubText');
+
+      if (!STATE.isOnline) {
+        renderPlayerBuzzerOffline();
+      } else if (!sess || !me) {
+        btn.className = 'buzzer-btn locked'; btn.disabled = true;
+        mainTxt.textContent = 'TIDAK TERDAFTAR';
+        subTxt.textContent = 'HUBUNGI ADMIN UNTUK DITAMBAHKAN KE SESI LOMBA';
+      } else if (sess.status === 'not_started') {
+        btn.className = 'buzzer-btn waiting'; btn.disabled = true;
+        mainTxt.textContent = 'MENUNGGU';
+        subTxt.textContent = 'MENUNGGU ADMIN MEMULAI PERMAINAN';
+      } else if (sess.status === 'paused') {
+        btn.className = 'buzzer-btn paused'; btn.disabled = true;
+        mainTxt.textContent = 'JEDA';
+        subTxt.textContent = 'PERMAINAN SEDANG DIJEDA OLEH ADMIN';
+      } else if (sess.status === 'finished') {
+        btn.className = 'buzzer-btn finished'; btn.disabled = true;
+        mainTxt.textContent = 'SELESAI';
+        subTxt.textContent = 'SESI INI TELAH BERAKHIR';
+      } else if (data.active_buzzer) {
+        const isMeWin = Number(data.active_buzzer.team_id) === Number(STATE.user.team_id);
+        btn.disabled = true;
+        if (isMeWin) {
+          btn.className = 'buzzer-btn winner';
+          mainTxt.textContent = 'TERPILIH!';
+          subTxt.textContent = 'ANDA BERHASIL MENEKAN BUZZER!';
+        } else {
+          btn.className = 'buzzer-btn locked';
+          mainTxt.textContent = 'TERKUNCI';
+          subTxt.textContent = `REGU LAIN SUDAH MENEKAN BUZZER (${data.active_buzzer.team_name})`;
+        }
+      } else {
+        btn.className = 'buzzer-btn standby';
+        btn.disabled = STATE.buzzSubmitting;
+        mainTxt.textContent = 'TEKAN SEKARANG!';
+        subTxt.textContent = 'MODE STANDBY – SIAP MENEKAN';
+      }
+
+      renderDualLeaderboard('plLeaderboardHead', 'plLeaderboardBody', STATE.playerLbMode, data.leaderboard, data.competition_accumulation ? data.competition_accumulation.standings : [], data.active_buzzer ? Number(data.active_buzzer.team_id) : null, Number(STATE.user.team_id));
+    }
+
+    async function handlePlayerBuzz() {
+      if (!STATE.isOnline || STATE.buzzSubmitting || !STATE.latestState || !STATE.latestState.session) return;
+      const btn = document.getElementById('buzzerButton');
+      if (btn.disabled) return;
+      getAudioCtx();
+      STATE.buzzSubmitting = true; btn.disabled = true;
+      try {
+        const res = await api('player_buzz', 'POST', { session_id: STATE.latestState.session.id });
+        if (res.ok && res.won) { playSfx('buzz'); showToast('ANDA BERHASIL MENEKAN BUZZER!', 'success'); }
+        else if (res.locked) showToast(`Terkunci! ${res.winner_team_name} menekan lebih dulu.`, 'error');
+        else if (!res.ok) showToast(res.error || 'Buzzer ditolak server.', 'error');
+        await pollOnce();
+      } catch (e) {
+        setConnectionStatus(false); showToast('Koneksi terputus!', 'error');
+      } finally { STATE.buzzSubmitting = false; }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && STATE.user && STATE.user.role === 'player') {
+        const btn = document.getElementById('buzzerButton');
+        if (btn && !btn.disabled && btn.classList.contains('standby')) { e.preventDefault(); handlePlayerBuzz(); }
+      }
+    });
+
+    // =========================================================
+    // RESULT OVERLAY & WINNER OVERLAY
+    // =========================================================
+    let resultTimer = null;
+    function showResultOverlay(type, teamName, scoreChange) {
+      const ov = document.getElementById('resultOverlay');
+      ov.className = 'result-overlay ' + type;
+      const icon = document.getElementById('resIcon'), title = document.getElementById('resTitle');
+      if (type === 'correct') { icon.innerHTML = '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'; title.textContent = 'JAWABAN BENAR!'; playSfx('correct'); }
+      else if (type === 'wrong') { icon.innerHTML = '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'; title.textContent = 'JAWABAN SALAH!'; playSfx('wrong'); }
+      else { icon.innerHTML = '<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'; title.textContent = 'JAWABAN KURANG SEMPURNA!'; playSfx('imperfect'); }
+      document.getElementById('resTeam').textContent = teamName || '';
+      document.getElementById('resScore').textContent = `${scoreChange > 0 ? '+' : ''}${scoreChange} POIN`;
+      if (resultTimer) clearTimeout(resultTimer);
+      resultTimer = setTimeout(() => ov.classList.add('hidden'), 2700);
+    }
+
+    function renderPodiumInto(containerId, standings) {
+      const r1 = (standings || []).filter(r => r.rank === 1);
+      const r2 = (standings || []).filter(r => r.rank === 2);
+      const r3 = (standings || []).filter(r => r.rank === 3);
+      const slot = (cls, lbl, medal, list) => {
+        if (!list.length) return '';
+        const names = list.map(t => `<div style="font-size:18px;font-weight:900;color:#fff;margin:3px 0;">${esc(t.team_name)}</div>`).join('');
+        const tied = list.length > 1 ? '<div style="font-size:11px;color:var(--gold-light);font-weight:800;">PERINGKAT SERI</div>' : '';
+        return `<div class="podium-slot ${cls}">
+          <div style="font-size:36px;margin-bottom:5px;">${medal}</div>
+          <div class="font-display" style="font-size:13.5px;font-weight:900;color:var(--gold-light);">${lbl}</div>
+          ${tied}${names}
+          <div class="font-display" style="font-size:23px;font-weight:900;color:var(--blue-cyan);margin-top:8px;">${list[0].total_score} POIN</div>
+        </div>`;
+      };
+      document.getElementById(containerId).innerHTML =
+        slot('podium-2', 'JUARA 2', '🥈', r2) + slot('podium-1', 'JUARA 1', '🥇', r1) + slot('podium-3', 'JUARA 3', '🥉', r3);
+    }
+
+    function openSessionWinnerOverlay() {
+      STATE.winnerDismissedKey = null;
+      if (STATE.latestState && STATE.latestState.session) {
+        const s = STATE.latestState.session;
+        renderWinnerOverlay('session', s.competition_name + ' — ' + s.session_name, STATE.latestState.leaderboard, []);
+      }
+    }
+
+    function renderWinnerOverlay(mode, titleText, standings, sessions) {
+      const ov = document.getElementById('winnerOverlay');
+      const wasHidden = ov.classList.contains('hidden');
+      ov.classList.remove('hidden');
+
+      const isAdmin = STATE.user && STATE.user.role === 'admin';
+      document.getElementById('btnCloseWinner').classList.toggle('hidden', !isAdmin);
+      document.getElementById('btnStopBroadcast').classList.toggle('hidden', !(isAdmin && mode === 'competition'));
+
+      document.getElementById('winnerBadgeText').textContent = mode === 'competition'
+        ? '🏆 PEMENANG AKUMULASI SEMUA SESI LOMBA'
+        : '🥇 HASIL AKHIR PER SESI';
+      document.getElementById('winnerSessionTitle').textContent = titleText;
+      document.getElementById('winnerTableTitle').textContent = mode === 'competition'
+        ? '📋 Klasemen Akumulasi Seluruh Sesi'
+        : '📋 Klasemen Akhir Sesi & Akumulasi Lomba';
+
+      renderPodiumInto('podiumGrid', standings);
+
+      const head = document.getElementById('winnerTableHead');
+      const body = document.getElementById('winnerTableBody');
+      if (mode === 'competition') {
+        const sCols = (sessions || []).map(s => `<th>${esc(s.session_name)}</th>`).join('');
+        head.innerHTML = `<tr><th>Peringkat</th><th>Nama Regu</th>${sCols}<th>Total Akumulasi</th></tr>`;
+        body.innerHTML = (standings || []).map(r => {
+          const cells = (sessions || []).map(s => {
+            const v = r.session_scores ? r.session_scores[s.id] : null;
+            return `<td>${v === null || v === undefined ? '-' : v}</td>`;
+          }).join('');
+          return `<tr>
+            <td><span class="rank-pill ${r.rank <= 3 ? 'rank-' + r.rank : ''}">${r.rank}</span>${r.is_tied ? ' (Seri)' : ''}</td>
+            <td><b>${esc(r.team_name)}</b></td>${cells}
+            <td class="font-display" style="font-weight:900;color:var(--gold-light);">${r.total_score}</td>
+          </tr>`;
+        }).join('');
+      } else {
+        head.innerHTML = '<tr><th>Peringkat</th><th>Nama Regu</th><th>Benar</th><th>Salah</th><th>K. Semp</th><th>Nilai Sesi</th><th>Akumulasi Lomba</th></tr>';
+        body.innerHTML = (standings || []).map(r => `<tr>
+          <td><span class="rank-pill ${r.rank <= 3 ? 'rank-' + r.rank : ''}">${r.rank}</span>${r.is_tied ? ' (Seri)' : ''}</td>
+          <td><b>${esc(r.team_name)}</b></td>
+          <td style="color:#34d399;font-weight:700;">${r.correct_count}</td>
+          <td style="color:#f87171;font-weight:700;">${r.wrong_count}</td>
+          <td style="color:#fbbf24;font-weight:700;">${r.imperfect_count}</td>
+          <td class="font-display" style="font-weight:900;color:var(--gold-light);">${r.total_score}</td>
+          <td class="font-display" style="font-weight:800;color:#38bdf8;">${r.accumulated_score}</td>
+        </tr>`).join('');
+      }
+
+      if (wasHidden) { startConfetti(); startVictoryMusic(); }
+    }
+
+    function closeWinnerOverlay(markDismissed = true) {
+      const ov = document.getElementById('winnerOverlay');
+      if (!ov.classList.contains('hidden')) {
+        ov.classList.add('hidden'); stopConfetti(); stopVictoryMusic();
+        if (markDismissed) {
+          if (STATE.activeBroadcastCompId) STATE.winnerDismissedKey = 'comp_' + STATE.activeBroadcastCompId;
+          else if (STATE.latestState && STATE.latestState.session) STATE.winnerDismissedKey = 'sess_' + STATE.latestState.session.id;
+        }
+      }
+    }
+
+    window.addEventListener('online', () => { setConnectionStatus(true); pollOnce(); });
+    window.addEventListener('offline', () => setConnectionStatus(false));
+
+    boot();
+  </script>
+</body>
+</html>
